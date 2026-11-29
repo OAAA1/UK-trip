@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5a73">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-192.png">
+<link rel="icon" href="../../icons/icon-192.png">
+<title>Evening Walk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--fg:#15212b;--muted:#5b6873;--line:#dbe2e7;--accent:#0e5a73;--accent-soft:#e1eff4;--act:#b4472f;
+ --shadow:0 1px 2px rgba(21,33,43,.06),0 2px 8px rgba(21,33,43,.05);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Inter,system-ui,sans-serif;
+ padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font:700 1.4rem "Space Grotesk",system-ui,sans-serif;margin:0}
+.back{color:var(--accent);font-weight:600;text-decoration:none;font-size:.9rem}
+.meta{color:var(--muted);font-size:.9rem;margin:0}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.n{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--act);color:#fff;font:700 .9rem "Space Grotesk",system-ui,sans-serif}
+li.home .n{background:var(--fg);border-radius:8px}
+.b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+h2{font:600 1.02rem "Space Grotesk",system-ui,sans-serif;margin:0}
+.b p{margin:0;color:var(--muted);font-size:.9rem}
+a.go{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><h1>Evening walk</h1><a class="back" href="../">Planner</a></div>
+ <p class="meta">About 3 km · 1 to 1.5 hours with the market</p>
+ <ol>
+  <li><span class="n">1</span><div class="b"><h2>St Andrew Square</h2>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=St%20Andrew%20Square%20Garden&amp;destination_place_id=ChIJkZE6w5HHh0gRFjO1D8j_zfA" target="_blank" rel="noopener">Directions</a></div></li>
+  <li><span class="n">2</span><div class="b"><h2>George Street</h2><p>Walk it west from St Andrew Square all the way to the end.</p>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=George%20Street%20Edinburgh&amp;destination_place_id=ChIJjW8n2JbHh0gRn_fnjQcCdl4" target="_blank" rel="noopener">Directions</a></div></li>
+  <li><span class="n">3</span><div class="b"><h2>Charlotte Square</h2>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=Charlotte%20Square&amp;destination_place_id=ChIJoUKfb73Hh0gRf4czqAGTb4Y" target="_blank" rel="noopener">Directions</a></div></li>
+  <li><span class="n">4</span><div class="b"><h2>Princes Street, west end</h2><p>St John's Church. Walk Princes Street east, gardens and lit castle on your right.</p>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=St%20John%27s%20Episcopal%20Church&amp;destination_place_id=ChIJL4UF7HPHh0gRbXDTY-bvPTM" target="_blank" rel="noopener">Directions</a></div></li>
+  <li><span class="n">5</span><div class="b"><h2>Christmas market</h2><p>East Princes Street Gardens by the Scott Monument. Busy after 19:00, phone and wallet in front pockets.</p>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=East%20Princes%20Street%20Gardens&amp;destination_place_id=ChIJX2gSX9THh0gRMdKtyCYmdpQ" target="_blank" rel="noopener">Directions</a></div></li>
+  <li class="home"><span class="n">W</span><div class="b"><h2>Back to the W</h2>
+   <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;destination=W%20Edinburgh&amp;destination_place_id=ChIJhbRkA1zHh0gRQat5t0uzCn8" target="_blank" rel="noopener">Directions</a></div></li>
+ </ol>
+</main>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../../sw.js").catch(()=>{})}</script>
+</body>
+</html>
