@@ -1,6 +1,6 @@
 // Keeps the planner usable with a weak signal. Pages and photos load from the cache first
 // and refresh in the background. Routing and font requests to other sites are not cached here.
-const CACHE = "uk-trip-v6";
+const CACHE = "uk-trip-v7";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())

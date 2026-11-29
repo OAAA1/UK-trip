@@ -110,7 +110,7 @@ details[open] .chev{transform:rotate(180deg)}
 .sunset{display:inline-flex;align-items:center;gap:6px;font:600 .95rem var(--display);color:#b45309;background:#fff4e5;border-radius:18px;padding:5px 12px 5px 9px;font-variant-numeric:tabular-nums}
 .ibar{display:flex;gap:6px;flex:none}
 .ib{width:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:9px;background:var(--surface);color:var(--accent);border:1px solid var(--line);box-shadow:var(--shadow)}
-.igrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:hidden;transition:max-height .45s ease;max-height:340px}
+.igrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:hidden;transition:max-height .45s ease;max-height:1200px}
 .stars{font:600 .78rem var(--body);color:#b45309;background:#fff4e5;border-radius:10px;padding:1px 7px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .igt{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--sunk);cursor:pointer;border:0;padding:0}
 .igt iframe{position:absolute;left:0;top:0;border:0;width:326px;height:600px;transform-origin:0 0;pointer-events:none}
@@ -356,8 +356,9 @@ function igRow(k){const F=FOOD[k];if(!F.igp||!F.igp.length)return null;
  const open=i=>{if(!big.children.length)F.igp.forEach(c=>big.append(el("iframe",{src:url(c),loading:"lazy",title:"Instagram post",allowtransparency:"true"})));
   row.style.maxHeight="0px";big.classList.add("on");big.parentNode.querySelector(".ighead .textbtn").hidden=false;setTimeout(()=>{const f=big.children[i];if(f)big.scrollTo({left:f.offsetLeft-big.offsetLeft-(big.clientWidth-f.clientWidth)/2,behavior:"smooth"})},60);};
  F.igp.slice(0,6).forEach((c,i)=>{const b=el("button",{class:"igt","aria-label":"Open Instagram post "+(i+1),onclick:()=>open(i)});const f=el("iframe",{src:url(c),loading:"lazy",title:"Instagram post",tabindex:"-1",scrolling:"no"});b.append(f);row.append(b);
-  requestAnimationFrame(()=>{const w=b.clientWidth||110;f.style.transform="scale("+(w/326)+") translateY(-54px)"});});
- const close=el("button",{class:"textbtn",hidden:"",onclick:()=>{big.classList.remove("on");row.style.maxHeight="340px";close.hidden=true}},"Close");
+  const fit=()=>{const w=b.clientWidth;if(w)f.style.transform="scale("+(w/326)+") translateY(-54px)"};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(b);else requestAnimationFrame(fit);});
+ const close=el("button",{class:"textbtn",hidden:"",onclick:()=>{big.classList.remove("on");row.style.maxHeight="1200px";close.hidden=true}},"Close");
  return el("div",{class:"col",style:"gap:8px"},el("div",{class:"ighead"},el("a",{href:"https://www.instagram.com/"+F.ig+"/",target:"_blank",rel:"noopener"},svgEl('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>')," @"+F.ig),close),row,big);}
 function foodBody(id){const F=FOOD[id];
  const tags=el("p",{},el("span",{class:"tag"+(/must|book/i.test(F.book)&&!/walk in/i.test(F.book)?" book":"")},F.book));
