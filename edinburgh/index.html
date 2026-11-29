@@ -98,6 +98,13 @@ details[open] .chev{transform:rotate(180deg)}
 .tag.ok{color:var(--ok)}
 .note{color:var(--muted);font-size:.75rem}
 .links{display:flex;gap:8px;flex-wrap:wrap}
+.plus{flex:none;width:36px;min-height:36px;padding:0;border-radius:18px;font:600 1.25rem/1 var(--body);background:var(--accent);color:#fff;border:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:52%}
+.chip{min-height:34px;padding:0 12px;border-radius:17px;background:var(--accent-soft);color:var(--accent);border:0;font-weight:600}
+.chip.x{background:var(--sunk);color:var(--muted);padding:0 10px}
+.inplan{font-size:.78rem;font-weight:600;color:var(--ok);margin-top:2px}
+.listbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.textbtn{background:none;border:0;color:var(--accent);font-weight:600;min-height:36px;padding:0 4px}
 .gm.ig{background:#fbe9f1;color:#a3165b}
 .gm{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none;padding:0 12px}
 [hidden]{display:none!important}
@@ -140,16 +147,17 @@ details[open] .chev{transform:rotate(180deg)}
     <label class="row sub">Leave hotel <select id="startSel"></select></label>
   </div>
   <div id="dayWarn"></div>
+  <div class="listbar"><span class="sub">Tap a row to open it</span><span><button class="textbtn" onclick="setAll('#dayList',true)">Expand all</button><button class="textbtn" onclick="setAll('#dayList',false)">Collapse all</button></span></div>
   <ol class="list" id="dayList"></ol>
   <div class="ctl" id="addMeal"></div>
   <h2 style="margin-top:8px">More blocks</h2>
-  <p class="sub">Not in either day yet. Open one to see it, then add it.</p>
+  <div class="listbar"><span class="sub">Not in either day yet. Open one to see it, then add it.</span><span style="flex:none"><button class="textbtn" onclick="setAll('#pool',true)">Expand all</button><button class="textbtn" onclick="setAll('#pool',false)">Collapse</button></span></div>
   <div class="pool" id="pool"></div>
   <div class="row"><button id="resetBtn">Reset to my suggested plan</button></div>
 </section>
 
 <section id="foodBody" class="col" hidden>
-  <p class="sub">Numbers match the map. Use the buttons to put a place into a meal slot in your plan.</p>
+  <div class="listbar"><span class="sub">Numbers match the map. Tap + to add a place to a day.</span><span style="flex:none"><button class="textbtn" onclick="setAll('#foodList',true)">Expand all</button><button class="textbtn" onclick="setAll('#foodList',false)">Collapse all</button></span></div>
   <div id="foodList" class="col"></div>
 </section>
 
@@ -396,23 +404,34 @@ function add(k,d){S[d].items.push({b:k});save();setDay(d);}
 
 /* ---------- dining tab ---------- */
 let foodNum={};
+let addFor=null;
+function picked(k){const o=[];["sun","mon"].forEach(d=>S[d].items.forEach(it=>{if(it.m&&it.pick===k)o.push((d==="sun"?"Sun ":"Mon ")+MEALS[it.m].toLowerCase())}));return o}
+function mealOptions(k){const F=FOOD[k];if(F.cat==="brunch")return F.meals.includes("breakfast")?["breakfast"]:F.meals;return F.meals.filter(m=>m!=="breakfast")}
+function assign(k,d,m){const items=S[d].items;let it=items.find(x=>x.m===m);
+ if(!it){it={m,pick:null};if(m==="breakfast")items.unshift(it);else if(m==="dinner")items.push(it);else{const di=items.findIndex(x=>x.m==="dinner");di<0?items.push(it):items.splice(di,0,it);}}
+ it.pick=k;save();addFor=null;renderAll(true);}
+function addCtl(k){const F=FOOD[k];const stop=f=>e=>{e.preventDefault();e.stopPropagation();f()};
+ if(!addFor||addFor.k!==k)return el("button",{class:"plus",onclick:stop(()=>{addFor={k,step:"day"};renderFood()}),"aria-label":"Add "+F.name+" to a day"},"+");
+ if(addFor.step==="day"){const days=["sun","mon"].filter(d=>!(F.sunOnly&&d!=="sun"));
+  return el("span",{class:"chips"},days.map(d=>el("button",{class:"chip",onclick:stop(()=>{const o=mealOptions(k);if(o.length===1)assign(k,d,o[0]);else{addFor={k,step:"meal",d};renderFood()}})},d==="sun"?"Sun":"Mon")),el("button",{class:"chip x",onclick:stop(()=>{addFor=null;renderFood()}),"aria-label":"Cancel"},"×"));}
+ return el("span",{class:"chips"},mealOptions(k).map(m=>el("button",{class:"chip",onclick:stop(()=>assign(k,addFor.d,m))},MEALS[m])),el("button",{class:"chip x",onclick:stop(()=>{addFor=null;renderFood()}),"aria-label":"Cancel"},"×"));}
 function renderFood(){
- const box=document.getElementById("foodList");box.innerHTML="";foodNum={};let n=0;
+ const box=document.getElementById("foodList");const wasOpen=new Set([...box.querySelectorAll("details[open]")].map(d=>d.id));box.innerHTML="";foodNum={};let n=0;
  const groups=[["brunch","Breakfast and brunch"],["meal","Lunch and dinner"]];
  groups.forEach(([c])=>Object.entries(FOOD).filter(([k,F])=>F.cat===c).forEach(([k])=>foodNum[k]=++n));
  groups.forEach(([c,label])=>{
   const g=el("div",{class:"grp"},el("h2",{},label));
   Object.entries(FOOD).filter(([k,F])=>F.cat===c).forEach(([k,F])=>{
-   const slots=[];["sun","mon"].forEach(d=>S[d].items.forEach((it,i)=>{if(it.m&&F.meals.includes(it.m)&&!(F.sunOnly&&d!=="sun"))slots.push([d,i,it])}));
-   const btns=slots.map(([d,i,it])=>el("button",{onclick:()=>{it.pick=k;save();renderAll();},"aria-pressed":it.pick===k},(it.pick===k?"✓ ":"Use for ")+(d==="sun"?"Sun ":"Mon ")+MEALS[it.m].toLowerCase()));
    const w=wInfo(F.a),near=w?(w.walk<=25?w.walk+" min walk":"car "+w.car+" min"):"in St James";
-   const low=F.menu.filter(x=>x[1]!=null).map(x=>x[1]);
-   g.append(el("details",{class:"card meal",id:"fd-"+k},el("summary",{},el("span",{class:"num"},String(foodNum[k])),el("span",{class:"st"},el("h3",{},F.name),el("div",{class:"s"},F.cuisine+" · "+near+(low.length?" · from £"+(m=>m%1?m.toFixed(2):m)(Math.min(...low)):""))),chev()),
-    el("div",{class:"body"},foodBody(k),btns.length?el("div",{class:"ctl"},btns):el("p",{class:"sub"},"Add a meal slot in the plan to use this place."))));
+   const low=F.menu.filter(x=>x[1]!=null).map(x=>x[1]);const pk=picked(k);
+   const d=el("details",{class:"card meal",id:"fd-"+k},el("summary",{},el("span",{class:"num"},String(foodNum[k])),el("span",{class:"st"},el("h3",{},F.name),el("div",{class:"s"},F.cuisine+" · "+near+(low.length?" · from £"+(m=>m%1?m.toFixed(2):m)(Math.min(...low)):"")),pk.length?el("div",{class:"inplan"},"✓ "+pk.join(", ")):null),addCtl(k),chev()),
+    el("div",{class:"body"},foodBody(k)));
+   if(wasOpen.has(d.id))d.open=true;g.append(d);
   });
   box.append(g);
  });
 }
+function setAll(sel,open){document.querySelectorAll(sel+" details").forEach(d=>d.open=open)}
 
 /* ---------- real street paths for the legs ----------
    Paths for the suggested plan ship with the page. Any other leg is asked from the
