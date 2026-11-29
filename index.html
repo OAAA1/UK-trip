@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5e78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>UK Trip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;color-scheme:light dark}
+@media (prefers-color-scheme: dark){:root{--bg:#12181e;--surface:#1b232b;--fg:#e8edf1;--muted:#9aa8b4;--line:#33404b;--accent:#6cc3de}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:700 1.6rem "Space Grotesk",system-ui,sans-serif;margin:0}
+p{margin:0;color:var(--muted)}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px}
+a.card b{display:block;font:600 1.1rem "Space Grotesk",system-ui,sans-serif}
+.soon{opacity:.6;border-left-color:var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <h1>UK trip</h1>
+  <p>27 November to early December 2026. Add this page to your home screen to use it like an app.</p>
+  <a class="card" href="edinburgh/"><b>Edinburgh planner</b><span>Sun 29 and Mon 30. Blocks, map, routes and places to eat.</span></a>
+  <div class="card soon"><b>London</b><span>Not planned yet.</span></div>
+</main>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
