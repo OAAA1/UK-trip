@@ -97,6 +97,8 @@ details[open] .chev{transform:rotate(180deg)}
 .tag.book{color:var(--warn-fg);background:var(--warn-bg);border-color:transparent}
 .tag.ok{color:var(--ok)}
 .note{color:var(--muted);font-size:.75rem}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.gm.ig{background:#fbe9f1;color:#a3165b}
 .gm{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none;padding:0 12px}
 [hidden]{display:none!important}
 </style>
@@ -207,53 +209,53 @@ const BLOCKS={
 };
 
 const FOOD={
- society:{name:"Society Bar & Kitchen",a:"society",gid:"ChIJT8mdgEbHh0gRmi7QJRlBKwE",meals:["breakfast","lunch","dinner"],cuisine:"Brunch bistro",pics:["f_shakshuka"],
+ society:{cat:"brunch",ig:"society.edinburgh",name:"Society Bar & Kitchen",a:"society",gid:"ChIJT8mdgEbHh0gRmi7QJRlBKwE",meals:["breakfast","lunch","dinner"],cuisine:"Brunch bistro",pics:["f_shakshuka"],
   menu:[["Shakshuka",16],["Eggs Florentine",14],["Eggs Royale, smoked salmon",17],["Turkish eggs",16]],book:"Walk in or OpenTable, queues at peak",hours:"8:00 to 16:00, then 17:00 to 21:30",note:"Prices from OpenTable. Skip the Full Scottish and Benedict, they have pork."},
- blacksheep:{name:"Black Sheep Coffee",a:"blacksheep",gid:"ChIJC25OHrHHh0gRgl5PAP-LVu8",meals:["breakfast"],cuisine:"Coffee, bagels, toasties",pics:["f_coffee"],
+ blacksheep:{cat:"brunch",ig:"blacksheepcoffee",name:"Black Sheep Coffee",a:"blacksheep",gid:"ChIJC25OHrHHh0gRgl5PAP-LVu8",meals:["breakfast"],cuisine:"Coffee, bagels, toasties",pics:["f_coffee"],
   menu:[],book:"Walk in",hours:"Sun 6:30 to 20:00, Mon 6:00 to 20:00",note:"Fastest option, inside St James Quarter. Check fillings, some toasties have ham. Prices not checked."},
- square:{name:"The Square",a:"square",gid:"ChIJgVDCAY7Hh0gRzWzcdBjvahw",meals:["breakfast","lunch"],cuisine:"Ukrainian cafe",pics:["f_crepes"],
+ square:{cat:"brunch",ig:"the_square_edinburgh",name:"The Square",a:"square",gid:"ChIJgVDCAY7Hh0gRzWzcdBjvahw",meals:["breakfast","lunch"],cuisine:"Ukrainian cafe",pics:["f_crepes"],
   menu:[["Vegetarian breakfast",15.7],["Crepes with sour cream and jam",11]],book:"Walk in, only 5 tables",hours:"8:00 to 18:00",note:"Prices from a recent review, the crepes about £11. Homemade varenyky and Kyiv cake too."},
- elmrow:{name:"Elm Row Cafe",a:"elmrow",gid:"ChIJnXg2oovHh0gRsSxzkBVyaRw",meals:["breakfast","lunch"],cuisine:"Bakery cafe",pics:["f_croissant"],
+ elmrow:{cat:"brunch",ig:"cafeelmrow",name:"Elm Row Cafe",a:"elmrow",gid:"ChIJnXg2oovHh0gRsSxzkBVyaRw",meals:["breakfast","lunch"],cuisine:"Bakery cafe",pics:["f_croissant"],
   menu:[],book:"Walk in",hours:"8:00 to 17:00",note:"Cosy upstairs loft. Its famous Full Scottish has pork, ask for the vegetarian one or poached eggs on toast. Prices not checked."},
- caltonview:{name:"Calton View Cafe",a:"caltonview",gid:"ChIJz2NYxxvHh0gRWDlRdEZsEvA",meals:["breakfast","lunch"],cuisine:"Cafe, eggs and waffles",pics:["f_chickenwaffle"],
+ caltonview:{cat:"brunch",ig:"calton.view",name:"Calton View Cafe",a:"caltonview",gid:"ChIJz2NYxxvHh0gRWDlRdEZsEvA",meals:["breakfast","lunch"],cuisine:"Cafe, eggs and waffles",pics:["f_chickenwaffle"],
   menu:[],book:"Walk in",hours:"8:00 to 17:00",note:"Reviews praise the chicken waffle, eggs royale and halloumi on sourdough. Chicken is not confirmed halal. Prices not checked."},
- cafeedin:{name:"Cafe Edinburgh",a:"cafeedin",gid:"ChIJn078Vo_Hh0gRKPwpvFdSh28",meals:["breakfast","lunch"],cuisine:"Cafe on the Royal Mile",pics:["f_poached"],
+ cafeedin:{cat:"brunch",ig:"cafeinedinburgh",name:"Cafe Edinburgh",a:"cafeedin",gid:"ChIJn078Vo_Hh0gRKPwpvFdSh28",meals:["breakfast","lunch"],cuisine:"Cafe on the Royal Mile",pics:["f_poached"],
   menu:[],book:"Walk in",hours:"7:00 to 18:00",note:"Eggs royale and sourdough plates. Prices not checked."},
- larder:{name:"The Edinburgh Larder",a:"larder",gid:"ChIJQz3C84XHh0gRKGs7zgKvebo",meals:["breakfast","lunch"],cuisine:"Scottish breakfast cafe",pics:["f_waffles"],
+ larder:{cat:"brunch",ig:"edinburghlarder",name:"The Edinburgh Larder",a:"larder",gid:"ChIJQz3C84XHh0gRKGs7zgKvebo",meals:["breakfast","lunch"],cuisine:"Scottish breakfast cafe",pics:["f_waffles"],
   menu:[],book:"Book ahead or queue 10 to 25 minutes",hours:"Sun 8:00 to 15:00, Mon 7:30 to 15:00",note:"Go for the waffles or eggs royale. The Full Scottish has bacon, sausage and black pudding. Prices not checked."},
- oldtown:{name:"Old Town Cafe Bistro",a:"oldtown",gid:"ChIJ-VAC1CHHh0gRoTyT637oXu4",meals:["breakfast","lunch"],cuisine:"Cafe, sweet breakfasts",pics:["f_frenchtoast"],
+ oldtown:{cat:"brunch",name:"Old Town Cafe Bistro",a:"oldtown",gid:"ChIJ-VAC1CHHh0gRoTyT637oXu4",meals:["breakfast","lunch"],cuisine:"Cafe, sweet breakfasts",pics:["f_frenchtoast"],
   menu:[],book:"Walk in",hours:"8:00 to 18:00",note:"Known for peaches and cream French toast and pancakes. Prices not checked."},
- urbanangel:{name:"Urban Angel",a:"urbanangel",gid:"ChIJJ4L6a5HHh0gR8Xol8mLgnVc",meals:["breakfast","lunch"],cuisine:"Brunch, Scottish produce",pics:["f_florentine"],
+ urbanangel:{cat:"brunch",ig:"urbanangel12",name:"Urban Angel",a:"urbanangel",gid:"ChIJJ4L6a5HHh0gR8Xol8mLgnVc",meals:["breakfast","lunch"],cuisine:"Brunch, Scottish produce",pics:["f_florentine"],
   menu:[["Baked eggs with goats cheese",16.5],["Devilled scrambled eggs",13]],book:"Book on OpenTable",hours:"8:30 to 16:30 Sun, 15:30 Mon",note:"Spinach and mushroom Benedict is also well reviewed."},
- greenwoods:{name:"Greenwoods",a:"greenwoods",gid:"ChIJNcrNrcjHh0gRfrrl5GEUoYw",meals:["breakfast"],cuisine:"Brunch",pics:["f_avotoast"],
+ greenwoods:{cat:"brunch",ig:"greenwoods.edinburgh",name:"Greenwoods",a:"greenwoods",gid:"ChIJNcrNrcjHh0gRfrrl5GEUoYw",meals:["breakfast"],cuisine:"Brunch",pics:["f_avotoast"],
   menu:[],book:"Book. Walk ins can wait an hour",hours:"Sun 8:00 to 15:30, Mon 8:00 to 14:30",note:"Famous pancakes, but the bestseller is bacon pancakes, so ask for them plain. Prices not checked."},
- tanimodi:{name:"Tani Modi Brunch House",a:"tanimodi",gid:"ChIJqXjwa5HHh0gRkDdMtNbhSlw",meals:["breakfast","lunch"],cuisine:"Brunch",pics:["f_pancakes"],
+ tanimodi:{cat:"brunch",ig:"tani_modi",name:"Tani Modi Brunch House",a:"tanimodi",gid:"ChIJqXjwa5HHh0gRkDdMtNbhSlw",meals:["breakfast","lunch"],cuisine:"Brunch",pics:["f_pancakes"],
   menu:[],book:"Book ahead",hours:"Sun 9:00 to 16:00, Mon 9:00 to 15:30",note:"Blueberry pancakes are the signature. Prices not checked."},
- pantry:{name:"The Pantry",a:"pantry",gid:"ChIJcz8flJXHh0gRk2cRfJYl0QU",meals:["breakfast","lunch"],cuisine:"Brunch, Stockbridge",pics:["f_royale"],
+ pantry:{cat:"brunch",ig:"pantry.edin",name:"The Pantry",a:"pantry",gid:"ChIJcz8flJXHh0gRk2cRfJYl0QU",meals:["breakfast","lunch"],cuisine:"Brunch, Stockbridge",pics:["f_royale"],
   menu:[],book:"Walk in only, expect a queue",hours:"9:00 to 15:00",note:"Next to Stockbridge market. Eggs Benedict with smoked salmon and strawberry French toast. Card only, 10% service. Prices not checked."},
- stor:{name:"Stòr Coffee",a:"stor",gid:"ChIJ-0dfSFjHh0gReQKJvkrmjgI",meals:["breakfast"],cuisine:"Coffee, pastries, porridge",pics:["f_granola"],
+ stor:{cat:"brunch",ig:"storcoffee.co",name:"Stòr Coffee",a:"stor",gid:"ChIJ-0dfSFjHh0gReQKJvkrmjgI",meals:["breakfast"],cuisine:"Coffee, pastries, porridge",pics:["f_granola"],
   menu:[["Seasonal porridge",9]],book:"Walk in",hours:"Sun 9:00 to 17:00, Mon 8:00 to 18:00",note:"Coffee shop inside a florist. Porridge price from a review."},
- marketfood:{name:"Stockbridge market stalls",a:"market",gid:"ChIJ0Q15Or7Hh0gRR_4KhdMsuM8",meals:["lunch"],sunOnly:true,cuisine:"Street food",pics:["f_paella","stockmarket"],
+ marketfood:{cat:"meal",name:"Stockbridge market stalls",a:"market",gid:"ChIJ0Q15Or7Hh0gRR_4KhdMsuM8",meals:["lunch"],sunOnly:true,cuisine:"Street food",pics:["f_paella","stockmarket"],
   menu:[],book:"Walk in",hours:"Sundays 10:00 to 16:00",note:"Paella pans often include chorizo, which is pork, so ask for seafood or chicken. Crepes and fruit are safe."},
- makars:{name:"Makars Mash Bar",a:"makars",gid:"ChIJyZFan5rHh0gRVPM73m7iswA",meals:["lunch","dinner"],cuisine:"Scottish comfort food on mash",pics:["f_lambshank"],
+ makars:{cat:"meal",ig:"makarsmashbar",name:"Makars Mash Bar",a:"makars",gid:"ChIJyZFan5rHh0gRVPM73m7iswA",meals:["lunch","dinner"],cuisine:"Scottish comfort food on mash",pics:["f_lambshank"],
   menu:[],book:"Bookings open 30 days ahead, otherwise queue 30 minutes or more",hours:"Sun 12:00 to 20:00, Mon 12:00 to 20:30",note:"Lamb shank and beef shoulder are the stars. Ask if the gravy has ale or wine, and skip the bacon mash. Prices not checked."},
- swanstonb:{name:"Swanston Brasserie",a:"swanston",gid:"ChIJJ7o1KC3Hh0gRoEaZa1fKKHE",meals:["lunch"],cuisine:"Brasserie with a hill view",pics:["f_burger","in_swanston"],
+ swanstonb:{cat:"meal",ig:"swanstonfarm",name:"Swanston Brasserie",a:"swanston",gid:"ChIJJ7o1KC3Hh0gRoEaZa1fKKHE",meals:["lunch"],cuisine:"Brasserie with a hill view",pics:["f_burger","in_swanston"],
   menu:[],book:"Needs 24 hours notice, so walk in today. Balcony first come",hours:"Sun 9:30 to 17:00, Mon 9:30 to 16:00, food stops an hour before",note:"Burger, crispy squid and kedgeree are pictured on its site. Prices not on the site."},
- bonnie:{name:"Bonnie & Wild food hall",a:"bonnie",meals:["lunch","dinner"],cuisine:"Scottish food hall, many stalls",pics:["in_bonnie","f_fishchips"],
+ bonnie:{cat:"meal",ig:"bonnieandwildmarket",name:"Bonnie & Wild food hall",a:"bonnie",meals:["lunch","dinner"],cuisine:"Scottish food hall, many stalls",pics:["in_bonnie","f_fishchips"],
   menu:[["Fish and chips, haddock",16.5],["6 Cumbrae oysters",19.95]],book:"Walk in, no booking",hours:"9:00 to midnight, food to 21:00",note:"Prices from the Creel Caught seafood stall. Ask if the batter has beer. In your hotel's complex."},
- caferoyal:{name:"Cafe Royal",a:"caferoyal",gid:"ChIJd02AN47Hh0gRh9JC8YmlUlc",meals:["lunch","dinner"],cuisine:"Scottish seafood and oyster bar",pics:["in_caferoyal","f_oysters"],
+ caferoyal:{cat:"meal",name:"Cafe Royal",a:"caferoyal",gid:"ChIJd02AN47Hh0gRh9JC8YmlUlc",meals:["lunch","dinner"],cuisine:"Scottish seafood and oyster bar",pics:["in_caferoyal","f_oysters"],
   menu:[["Cullen skink, smoked haddock soup",13],["6 Scottish rock oysters",25],["Fish and chips",24]],book:"Book for dinner",hours:"11:00 to 23:00, kitchen to 21:30",note:"A Victorian pub, so the bar is busy. Ask if the batter has beer. 12.5% service charge."},
- witchery:{name:"The Witchery",a:"witchery",gid:"ChIJNfElXprHh0gR61-eo29tIRs",meals:["lunch","dinner"],cuisine:"Scottish fine dining",pics:["f_scallops","witchery"],
+ witchery:{cat:"meal",ig:"thewitcheryedin",name:"The Witchery",a:"witchery",gid:"ChIJNfElXprHh0gR61-eo29tIRs",meals:["lunch","dinner"],cuisine:"Scottish fine dining",pics:["f_scallops","witchery"],
   menu:[["Hand dived scallops",36],["Roast monkfish",46]],book:"Must book, well ahead",hours:"12:00 to 22:30, set lunch to 16:30",note:"Candlelit rooms by the castle. Fine dining sauces and garnishes often use wine or pork, so tell them when you book."},
- dishoom:{name:"Dishoom",a:"dishoom",gid:"ChIJW9Jx15HHh0gRl1m9r1vbfS8",meals:["breakfast","lunch","dinner"],cuisine:"Bombay cafe, Indian",pics:["f_daal","f_biryani"],
+ dishoom:{cat:"meal",ig:"dishoom",name:"Dishoom",a:"dishoom",gid:"ChIJW9Jx15HHh0gRl1m9r1vbfS8",meals:["breakfast","lunch","dinner"],cuisine:"Bombay cafe, Indian",pics:["f_daal","f_biryani"],
   menu:[["House Black Daal",11.5],["Chicken Ruby",18.9],["Lamb Biryani",21.5]],book:"Walk in, queues at dinner",hours:"8:00 to 23:00",note:"Lamb and chicken are from halal certified suppliers. Bacon is served too, kept separate."},
- kapao:{name:"Ka Pao",a:"bonnie",meals:["dinner"],cuisine:"Southeast Asian sharing plates",pics:["f_curry"],
+ kapao:{cat:"meal",ig:"kapaofeeds",name:"Ka Pao",a:"bonnie",meals:["dinner"],cuisine:"Southeast Asian sharing plates",pics:["f_curry"],
   menu:[["Fried chicken, fish sauce caramel",11],["Lamb shoulder hot pepper curry",15],["Corn ribs",8.75]],book:"Book or join the waitlist online",hours:"From 12:00",note:"Prices from a January 2025 menu. Meat is not stated as halal, and some dishes have pork, so ask."},
- sushisamba:{name:"SUSHISAMBA",a:"sushisamba",meals:["dinner"],cuisine:"Japanese, Brazilian, Peruvian",pics:["f_sushi","f_squid"],
+ sushisamba:{cat:"meal",ig:"sushisamba.edinburgh",name:"SUSHISAMBA",a:"sushisamba",meals:["dinner"],cuisine:"Japanese, Brazilian, Peruvian",pics:["f_sushi","f_squid"],
   menu:[["Salt and pepper squid",17]],book:"Book",hours:"Lunch and dinner",note:"Top of your hotel. Many dishes use sake, mirin or whisky cured fish, so ask staff to steer you. 12.5% service."},
- ivy:{name:"The Ivy on the Square",a:"ivy",meals:["lunch","dinner"],cuisine:"Modern British brasserie",pics:["f_steak"],
+ ivy:{cat:"meal",ig:"ivyonthesquare",name:"The Ivy on the Square",a:"ivy",meals:["lunch","dinner"],cuisine:"Modern British brasserie",pics:["f_steak"],
   menu:[["Sirloin steak 8 oz",32.25],["Fish and chips",23.5]],book:"Book, it was full yesterday",hours:"8:30 to 23:30",note:"Ask about beer batter and wine in sauces."},
- beirut:{name:"Beirut Restaurant",a:"beirut",meals:["dinner"],cuisine:"Lebanese grill and mezze",pics:["f_mezze"],
+ beirut:{cat:"meal",name:"Beirut Restaurant",a:"beirut",meals:["dinner"],cuisine:"Lebanese grill and mezze",pics:["f_mezze"],
   menu:[["Shish tawouk",null],["Chicken kafta",null],["Hummus and mezze",null]],book:"Walk in, phone 0131 667 9919",hours:"Listings differ, phone first",note:"Its ordering page says all meat is halal certified. Prices could not be checked."}
 };
 const MEALS={breakfast:"Breakfast",lunch:"Lunch",dinner:"Dinner"};
@@ -324,8 +326,13 @@ function foodBody(id){const F=FOOD[id];
  const tags=el("p",{},el("span",{class:"tag"},F.cuisine),el("span",{class:"tag"+(/must|book/i.test(F.book)&&!/walk in/i.test(F.book)?" book":"")},F.book));
  const L=leg("hotel",F.a);
  return [pics(F.pics),tags,F.menu.length?el("ul",{class:"menu"},F.menu.map(([n,p])=>el("li",{},el("span",{},n),el("span",{},p==null?"price not checked":"£"+(p%1?p.toFixed(2):p))))):el("p",{class:"sub"},"Menu prices not checked"),
-  facts([["Hours",F.hours],["From hotel",L?(L.mode==="walk"?L.walk+" min walk":"Taxi about "+L.min+" min"):"In your hotel's complex"]]),F.note?el("p",{class:"sub"},F.note):null,
-  el("a",{class:"gm",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(F.name+" Edinburgh")+(F.gid?"&query_place_id="+F.gid:""),target:"_blank",rel:"noopener"},"See inside and more photos on Google Maps")];}
+  facts([["Hours",F.hours],["From the W",fromW(F.a)]]),F.note?el("p",{class:"sub"},F.note):null,
+  el("div",{class:"links"},el("a",{class:"gm",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(F.name+" Edinburgh")+(F.gid?"&query_place_id="+F.gid:""),target:"_blank",rel:"noopener"},"See inside on Google Maps"),
+  el("a",{class:"gm ig",href:F.ig?"https://www.instagram.com/"+F.ig+"/":"https://www.instagram.com/explore/search/keyword/?q="+encodeURIComponent(F.name+" Edinburgh"),target:"_blank",rel:"noopener"},F.ig?"Instagram @"+F.ig:"Search on Instagram"))];}
+function wInfo(a){const L=leg("hotel",a);if(!L)return null;const i=IDX.hotel,j=IDX[a];
+ const car=(i!=null&&j!=null)?Math.round(DATA.T.ct[i][j]/60*1.25)+5:Math.round(L.dist/1000/18*60)+5;
+ const d=(i!=null&&j!=null)?DATA.T.fd[i][j]:L.dist;return {walk:Math.max(1,Math.round(d/80)),dist:d,car}}
+function fromW(a){const w=wInfo(a);if(!w)return "In St James Quarter, same building as the W";return "Walk "+w.walk+" min, "+km(w.dist)+(w.walk>8?". Car about "+w.car+" min":"")}
 const chev=()=>el("span",{class:"chev","aria-hidden":"true"},"▾");
 
 /* ---------- plan list ---------- */
@@ -391,14 +398,17 @@ function add(k,d){S[d].items.push({b:k});save();setDay(d);}
 let foodNum={};
 function renderFood(){
  const box=document.getElementById("foodList");box.innerHTML="";foodNum={};let n=0;
- Object.keys(FOOD).forEach(k=>foodNum[k]=++n);
- Object.entries(MEALS).forEach(([m,label])=>{
+ const groups=[["brunch","Breakfast and brunch"],["meal","Lunch and dinner"]];
+ groups.forEach(([c])=>Object.entries(FOOD).filter(([k,F])=>F.cat===c).forEach(([k])=>foodNum[k]=++n));
+ groups.forEach(([c,label])=>{
   const g=el("div",{class:"grp"},el("h2",{},label));
-  Object.entries(FOOD).filter(([k,F])=>F.meals.includes(m)).forEach(([k,F])=>{
-   const slots=[];["sun","mon"].forEach(d=>S[d].items.forEach((it,i)=>{if(it.m===m&&!(F.sunOnly&&d!=="sun"))slots.push([d,i,it])}));
-   const btns=slots.map(([d,i,it])=>el("button",{onclick:()=>{it.pick=k;save();renderAll();},"aria-pressed":it.pick===k},(it.pick===k?"✓ ":"Use for ")+(d==="sun"?"Sun ":"Mon ")+label.toLowerCase()));
-   g.append(el("details",{class:"card meal",id:"fd-"+m+"-"+k},el("summary",{},el("span",{class:"num"},String(foodNum[k])),el("span",{class:"st"},el("h3",{},F.name),el("div",{class:"s"},F.cuisine+(F.menu.some(x=>x[1]!=null)?" · from £"+(m=>m%1?m.toFixed(2):m)(Math.min(...F.menu.filter(x=>x[1]!=null).map(x=>x[1]))):""))),chev()),
-    el("div",{class:"body"},foodBody(k),btns.length?el("div",{class:"ctl"},btns):el("p",{class:"sub"},"No "+label.toLowerCase()+" slot in your plan yet."))));
+  Object.entries(FOOD).filter(([k,F])=>F.cat===c).forEach(([k,F])=>{
+   const slots=[];["sun","mon"].forEach(d=>S[d].items.forEach((it,i)=>{if(it.m&&F.meals.includes(it.m)&&!(F.sunOnly&&d!=="sun"))slots.push([d,i,it])}));
+   const btns=slots.map(([d,i,it])=>el("button",{onclick:()=>{it.pick=k;save();renderAll();},"aria-pressed":it.pick===k},(it.pick===k?"✓ ":"Use for ")+(d==="sun"?"Sun ":"Mon ")+MEALS[it.m].toLowerCase()));
+   const w=wInfo(F.a),near=w?(w.walk<=25?w.walk+" min walk":"car "+w.car+" min"):"in St James";
+   const low=F.menu.filter(x=>x[1]!=null).map(x=>x[1]);
+   g.append(el("details",{class:"card meal",id:"fd-"+k},el("summary",{},el("span",{class:"num"},String(foodNum[k])),el("span",{class:"st"},el("h3",{},F.name),el("div",{class:"s"},F.cuisine+" · "+near+(low.length?" · from £"+(m=>m%1?m.toFixed(2):m)(Math.min(...low)):""))),chev()),
+    el("div",{class:"body"},foodBody(k),btns.length?el("div",{class:"ctl"},btns):el("p",{class:"sub"},"Add a meal slot in the plan to use this place."))));
   });
   box.append(g);
  });
@@ -494,7 +504,7 @@ function drawMap(refit){
   const seen={};
   Object.entries(FOOD).forEach(([kk,F])=>{const p=P(F.a);const key=Math.round(p.x/10)+","+Math.round(p.y/10);const dup=seen[key]=(seen[key]||0)+1;
    const x=p.x+(dup-1)*19*k,y=p.y;
-   const g=sv("g",{style:"cursor:pointer"});g.addEventListener("click",()=>{const d=document.querySelector('[id^="fd-"][id$="-'+kk+'"]');if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}});
+   const g=sv("g",{style:"cursor:pointer"});g.addEventListener("click",()=>{const d=document.getElementById("fd-"+kk);if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}});
    g.append(sv("rect",{x:x-10*k,y:y-10*k,width:20*k,height:20*k,rx:4*k,fill:"#b45309",stroke:"#fff","stroke-width":2*k}));
    const t=sv("text",{x,y:y+4.5*k,"text-anchor":"middle","font-size":11.5*k,"font-weight":"700",fill:"#fff","font-family":"Space Grotesk,system-ui"});t.textContent=foodNum[kk];g.append(t);
    const tt=sv("title",{});tt.textContent=F.name;g.append(tt);svg.append(g);
