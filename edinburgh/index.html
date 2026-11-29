@@ -287,12 +287,12 @@ const MEALS={breakfast:"Breakfast",lunch:"Lunch",dinner:"Dinner"};
 const MEALDUR={breakfast:45,lunch:60,dinner:75};
 
 const DEFAULT={
- sun:{start:620,items:[{m:"breakfast",pick:"society"},{b:"dean",dur:45},{b:"market",dur:30},{m:"lunch",pick:"marketfood",dur:20},{b:"arthur",dur:115},{b:"w"},{b:"calton",dur:30},{b:"xmas",dur:50},{m:"dinner",pick:null}]},
+ sun:{start:755,items:[{b:"arthur",dur:115},{b:"w"},{b:"calton",dur:30},{b:"xmas",dur:60},{m:"dinner",pick:null}]},
  mon:{start:540,items:[{m:"breakfast",pick:null},{b:"castle"},{b:"royalmile"},{m:"lunch",pick:null},{b:"holyrood"},{b:"w"},{m:"dinner",pick:null}]}
 };
 let S, day="sun", tab="plan";
-function load(){try{const s=JSON.parse(localStorage.getItem('edi-plan-v2'));if(s&&s.sun&&s.mon){S=s;return}}catch(e){} S=JSON.parse(JSON.stringify(DEFAULT));}
-function save(){try{localStorage.setItem('edi-plan-v2',JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('edi-plan-v3'));if(s&&s.sun&&s.mon){S=s;return}}catch(e){} S=JSON.parse(JSON.stringify(DEFAULT));}
+function save(){try{localStorage.setItem('edi-plan-v3',JSON.stringify(S))}catch(e){}}
 load();
 
 const IDX={};DATA.anchors.forEach((k,i)=>IDX[k]=i);
@@ -377,7 +377,7 @@ const chev=()=>el("span",{class:"chev","aria-hidden":"true"},"▾");
 /* ---------- plan list ---------- */
 function renderPlan(){
   const sel=document.getElementById("startSel");sel.innerHTML="";
- for(let m=480;m<=660;m+=10)sel.append(el("option",{value:m},H24(m)));sel.value=S[day].start;
+ for(let m=420;m<=900;m+=5)sel.append(el("option",{value:m},H24(m)));sel.value=S[day].start;
  const sc=schedule(day),ol=document.getElementById("dayList");ol.innerHTML="";
  ol.append(el("li",{},el("div",{class:"startrow"},el("span",{class:"num"},"W"),el("span",{class:"st"},el("div",{class:"t"},"Leave "+H24(S[day].start)),el("h3",{},"Start at the W")))));
  let n=0;
