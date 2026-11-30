@@ -130,6 +130,17 @@ details[open] .chev{transform:rotate(180deg)}
 .sortable-fallback{opacity:.95!important}
 #pool:empty{min-height:40px}
 .top{display:flex;justify-content:space-between;align-items:center}
+#dayList .it{position:relative}
+#dayList .it>.card{position:relative;z-index:1;will-change:transform}
+#dayList .it summary{touch-action:pan-y}
+.swipebg{position:absolute;inset:0;border-radius:14px;background:#dc2626;color:#fff;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding-right:20px;font:600 .9rem var(--body);opacity:0}
+.it.swiping .swipebg{opacity:1}
+.it.arm .swipebg{background:#991b1b}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;gap:14px;align-items:center;background:#15212b;color:#fff;border-radius:24px;padding:8px 8px 8px 18px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast button{min-height:34px;border-radius:17px;border:0;background:#fff;color:#15212b;font-weight:600;padding:0 14px}
+.homebtn{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--sunk);color:var(--fg);text-decoration:none;margin-right:10px;flex:none}
+.top .ttl{display:flex;align-items:center}
+
 .sunset{display:inline-flex;align-items:center;gap:6px;font:600 .95rem var(--display);color:#b45309;background:#fff4e5;border-radius:18px;padding:5px 12px 5px 9px;font-variant-numeric:tabular-nums}
 .ibar{display:flex;gap:6px;flex:none}
 .ib{width:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:9px;background:var(--surface);color:var(--accent);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -153,7 +164,7 @@ details[open] .chev{transform:rotate(180deg)}
 <body>
 
 <div class="wrap">
-<header class="top"><h1>Edinburgh</h1><span class="sunset" title="Sunset"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/></svg>15:45</span></header>
+<header class="top"><div class="ttl"><a class="homebtn" id="homeBtn" href="../" aria-label="All trip pages" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><h1>Edinburgh</h1></div><span class="sunset" title="Sunset"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 5l-4 4-4-4"/></svg>15:45</span></header>
 
 <div class="seg" role="tablist">
   <button id="tabPlan" aria-pressed="true">Plan</button>
@@ -507,7 +518,8 @@ function renderPlan(){
     el("span",{class:"st"},el("div",{class:"t"},H24(r.st)+" to "+H24(r.en)+" · "+(r.en-r.st)+" min"),el("h3",{},r.inf.name),
      r.flags.length?el("div",{class:"flags"},r.flags.map(([t,x])=>el("div",{class:"flag"+(t==="t"?" tip":"")},x))):null),mv,chev()),
    el("div",{class:"body"},body));
-  ol.append(el("li",{class:"it","data-i":i},det));
+  const li=el("li",{class:"it","data-i":i},el("div",{class:"swipebg","aria-hidden":"true"},svgEl('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'),"Delete"),det);
+  swipeDel(li,()=>removeItem(i));ol.append(li);
  });
  if(sc.back)ol.append(el("li",{class:"leg"+(sc.back.mode==="taxi"?" taxi":"")},el("i"),el("span",{},el("b",{},(sc.back.mode==="walk"?"Walk ":"Taxi about ")+sc.back.min+" min"),", back to the hotel")));
  ol.append(el("li",{},el("div",{class:"startrow"},el("span",{class:"num"},"W"),el("span",{class:"st"},el("div",{class:"t"},"About "+H24(sc.home)),el("h3",{},"End at the W")))));
@@ -545,7 +557,20 @@ function initDrag(){if(!window.Sortable)return;
 function move(i,dir){const a=S[day].items,j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();renderAll(true,j)}
 function dur(i,d){const it=S[day].items[i];const inf=itemInfo(it);it.dur=Math.max(15,inf.dur+d);save();renderAll(true,i)}
 function other(i){const it=S[day].items.splice(i,1)[0];S[day==="sun"?"mon":"sun"].items.push(it);save();renderAll()}
-function removeItem(i){S[day].items.splice(i,1);save();renderAll()}
+function removeItem(i){const d=day,it=S[d].items.splice(i,1)[0];save();renderAll(true);
+ document.querySelector(".toast")?.remove();const inf=itemInfo(it);
+ const t=el("div",{class:"toast",role:"status"},el("span",{},(inf.name||"Item")+" removed"),el("button",{onclick:()=>{S[d].items.splice(i,0,it);save();t.remove();if(day!==d)setDay(d);else renderAll(true)}},"Undo"));
+ document.body.append(t);setTimeout(()=>t.remove(),5000);}
+function swipeDel(li,onDel){const card=li.querySelector(".card"),sum=card.querySelector("summary");let x0=0,y0=0,dx=0,lock=null,id=null,swiped=false;
+ sum.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||e.target.closest(".grip,button,select,a"))return;x0=e.clientX;y0=e.clientY;dx=0;lock=null;id=e.pointerId;swiped=false;card.style.transition="none"});
+ sum.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
+  if(!lock){if(Math.abs(mx)<10&&Math.abs(my)<10)return;lock=Math.abs(mx)>Math.abs(my)*1.3&&mx<0?"x":"y";if(lock==="x"){li.classList.add("swiping");try{sum.setPointerCapture(id)}catch(_){}}}
+  if(lock!=="x")return;dx=Math.min(0,mx);card.style.transform="translateX("+dx+"px)";li.classList.toggle("arm",dx<-li.clientWidth*.4)});
+ const end=e=>{if(e.pointerId!==id)return;id=null;if(lock!=="x")return;swiped=true;card.style.transition="transform .2s ease";
+  if(dx<-li.clientWidth*.4){card.style.transform="translateX(-105%)";setTimeout(onDel,190)}
+  else{card.style.transform="";setTimeout(()=>li.classList.remove("swiping","arm"),200)}};
+ sum.addEventListener("pointerup",end);sum.addEventListener("pointercancel",end);
+ sum.addEventListener("click",e=>{if(swiped){e.preventDefault();e.stopPropagation();swiped=false}},true);}
 function add(k,d){S[d].items.push({b:k});save();setDay(d);}
 
 /* ---------- dining tab ---------- */
@@ -721,7 +746,8 @@ function setTab(t){tab=t;document.getElementById("tabPlan").setAttribute("aria-p
 document.getElementById("tabPlan").onclick=()=>setTab("plan");
 document.querySelectorAll("#foodSeg button").forEach(b=>b.onclick=()=>{foodCat=b.dataset.cat;document.querySelectorAll("#foodSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFood();drawMap(true);});
 document.getElementById("tabFood").onclick=()=>setTab("food");
-renderAll();
+if(/github\.io$|^localhost$|^127\./.test(location.hostname))document.getElementById("homeBtn").hidden=false;
+(()=>{const t=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});setDay(t>="2026-11-30"?"mon":"sun")})();
 </script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js").catch(()=>{})}</script>
