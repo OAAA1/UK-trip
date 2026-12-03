@@ -44,6 +44,7 @@ h2{font:700 1.1rem "Space Grotesk",system-ui,sans-serif;margin:10px 0 0}
 .pin{width:26px;height:26px;border-radius:13px;background:var(--key);color:#fff;font:700 13px Inter,sans-serif;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .pin.s{background:var(--accent)}.pin.o{background:var(--conn)}
 .note{font-size:.85rem;color:var(--muted)}
+.gm{display:inline-block;margin:4px 8px 2px 0;color:var(--key);font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
@@ -129,6 +130,15 @@ async function route(pts){
   const cs = pts.map(ll); let m=0; for(let i=1;i<cs.length;i++) m+=map.distance(cs[i-1],cs[i])*1.25;
   return {c:cs,m};
 }
+const gmPt = p => {const c=ll(p);return c[0].toFixed(5)+","+c[1].toFixed(5)};
+function gmLinks(g){
+  if(g.k==="tube") return [{u:"https://www.google.com/maps/dir/?api=1&destination="+gmPt(g.pts[g.pts.length-1])+"&travelmode=transit",l:"Tube route in Google Maps"}];
+  const out=[], pts=g.pts; let i=0;
+  while(i<pts.length-1){const ch=pts.slice(i,Math.min(i+4,pts.length));const dest=ch[ch.length-1],way=ch.slice(0,-1);
+    out.push({u:"https://www.google.com/maps/dir/?api=1&destination="+gmPt(dest)+"&waypoints="+way.map(gmPt).join("%7C")+"&travelmode=walking",l:"Walk in Google Maps"});i+=3;}
+  if(out.length>1) out.forEach((o,k)=>o.l="Walk in Google Maps, part "+(k+1));
+  return out;
+}
 const km = m => (m/1000).toFixed(1)+" km";
 const mins = m => Math.round(m/80)+" min";
 const STYLE = {key:{color:"#1d4ed8",weight:6,opacity:.9}, conn:{color:"#8c97a3",weight:5,opacity:.9}, tube:{color:"#2b333b",weight:4,opacity:.85,dashArray:"1 9",lineCap:"round"}};
@@ -161,7 +171,7 @@ function list(segs){
     segs.filter(g=>g.d===d).forEach(g=>{
       g.pts.forEach((p,i)=>{if(typeof p!=="string")return;const s=ss.find(x=>x.id===p);if(s&&(i===0||g.k==="key"))add(s)});
       const r=document.createElement("div");r.className="leg "+g.k;
-      r.innerHTML='<i></i><span>'+g.txt+(g.k!=="tube"&&g.m?', '+km(g.m)+', about '+mins(g.m):'')+'</span>';el.append(r);
+      r.innerHTML='<i></i><span>'+g.txt+(g.k!=="tube"&&g.m?', '+km(g.m)+', about '+mins(g.m):'')+'<br>'+gmLinks(g).map(x=>'<a class="gm" href="'+x.u+'" target="_blank" rel="noopener">'+x.l+'</a>').join(' ')+'</span>';el.append(r);
       g.pts.forEach((p,i)=>{if(typeof p!=="string"||i===0)return;const s=ss.find(x=>x.id===p);if(s&&g.k==="conn"&&i===g.pts.length-1)add(s)});
     });
     ss.forEach(s=>{if(s.id!=="hrc")add(s)});
