@@ -45,6 +45,30 @@ h2{font:700 1.1rem "Space Grotesk",system-ui,sans-serif;margin:10px 0 0}
 .pin.s{background:var(--accent)}.pin.o{background:var(--conn)}
 .note{font-size:.85rem;color:var(--muted)}
 .gm{display:inline-block;margin:4px 8px 2px 0;color:var(--key);font-weight:600;text-decoration:none}
+
+.stop{display:block;padding:0;cursor:default}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.stop>summary{display:flex;gap:10px;align-items:center;padding:10px 12px}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl a{color:var(--fg);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.chev{flex:none;color:var(--muted);transition:transform .2s}
+details[open]>summary .chev{transform:rotate(180deg)}
+.stop .body{padding:0 12px 12px 50px}
+.stop .body p{margin:0}
+.show{margin-top:8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:16px;padding:5px 12px;font:600 .82rem Inter,sans-serif;cursor:pointer}
+.leg{display:block;padding:0}
+.leg>summary{display:flex;align-items:stretch;gap:10px;padding:4px 12px 4px 24px;color:var(--muted);font-size:.88rem}
+.leg>summary .ttl a{color:var(--muted);font-weight:600}
+.leg.key>summary .ttl a{color:var(--key)}
+.leg .body{padding:0 12px 8px 50px;color:var(--muted);font-size:.85rem}
+.leg .body p{margin:0 0 4px}
+@media (min-width:900px){
+  body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:auto auto auto auto 1fr;height:100vh}
+  header,.tabs,.legend,.sum{grid-column:1}
+  #map{grid-column:1;grid-row:5;height:auto;min-height:0}
+  main{grid-column:2;grid-row:1 / 6;overflow-y:auto;max-width:none;margin:0;height:100vh;border-left:1px solid var(--line);background:var(--bg)}
+}
 </style>
 </head>
 <body>
@@ -158,6 +182,8 @@ async function draw(){
   document.getElementById("sum").textContent="Main sights "+km(tot.key)+", connecting walks "+km(tot.conn)+", "+tot.tube+" Tube ride"+(tot.tube===1?"":"s")+". About "+mins(tot.key+tot.conn)+" of walking in total.";
   list(segs);
 }
+function stopLink(s){return "https://www.google.com/maps/dir/?api=1&destination="+gmPt(P[s.id])+"&travelmode=walking"}
+const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function list(segs){
   const el = document.getElementById("list"); el.innerHTML="";
   const days = day==="all"?["thu","fri"]:[day];
@@ -165,18 +191,25 @@ function list(segs){
   days.forEach(d=>{
     const h=document.createElement("h2");h.textContent=title[d];el.append(h);
     const ss=STOPS.filter(s=>s.d===d||s.d==="both"), seen=new Set();
-    const add=s=>{if(seen.has(s.id))return;seen.add(s.id);const c=document.createElement("div");c.className="stop"+(s.opt?" opt":"");
-      c.innerHTML='<span class="n" style="'+(s.n==="S"?"background:var(--accent)":s.opt?"background:var(--conn)":"")+'">'+s.n+'</span><div><b>'+s.name+'</b><span class="t">'+s.t+'</span><p>'+s.note+'</p>'+(s.flag?'<span class="flag">'+s.flag+'</span>':'')+'</div>';
-      c.onclick=()=>{map.setView(P[s.id],16);window.scrollTo({top:0,behavior:"smooth"})};el.append(c)};
+    const add=s=>{if(seen.has(s.id))return;seen.add(s.id);
+      const c=document.createElement("details");c.className="stop"+(s.opt?" opt":"");
+      c.innerHTML='<summary><span class="n" style="'+(s.n==="S"?"background:var(--accent)":s.opt?"background:var(--conn)":"")+'">'+s.n+'</span><span class="ttl"><a href="'+stopLink(s)+'" target="_blank" rel="noopener">'+s.name+'</a><span class="t">'+s.t+'</span></span>'+CHEV+'</summary><div class="body"><p>'+s.note+'</p>'+(s.flag?'<span class="flag">'+s.flag+'</span>':'')+'<button class="show">Show on map</button></div>';
+      c.querySelector(".show").onclick=()=>{map.setView(P[s.id],16);document.getElementById("map").scrollIntoView({behavior:"smooth"})};
+      el.append(c)};
     segs.filter(g=>g.d===d).forEach(g=>{
       g.pts.forEach((p,i)=>{if(typeof p!=="string")return;const s=ss.find(x=>x.id===p);if(s&&(i===0||g.k==="key"))add(s)});
-      const r=document.createElement("div");r.className="leg "+g.k;
-      r.innerHTML='<i></i><span>'+g.txt+(g.k!=="tube"&&g.m?', '+km(g.m)+', about '+mins(g.m):'')+'<br>'+gmLinks(g).map(x=>'<a class="gm" href="'+x.u+'" target="_blank" rel="noopener">'+x.l+'</a>').join(' ')+'</span>';el.append(r);
+      const links=gmLinks(g);
+      const r=document.createElement("details");r.className="leg "+g.k;
+      const dist=g.k!=="tube"&&g.m?km(g.m)+", about "+mins(g.m):"";
+      r.innerHTML='<summary><i></i><span class="ttl"><a href="'+links[0].u+'" target="_blank" rel="noopener">'+(g.k==="tube"?"Tube: ":"")+g.txt+'</a>'+(dist?'<span class="t">'+dist+'</span>':'')+'</span>'+CHEV+'</summary><div class="body">'+
+        (g.k==="tube"?'<p>The link opens public transport directions from where you are to the station you need.</p>':'<p>'+(g.k==="key"?"Main sights. ":"Connecting walk. ")+'The link opens walking directions from where you are, through the start of this stretch, to its end.</p>')+
+        (links.length>1?'<p>Google Maps only takes 3 stops per link, so this stretch is in parts.</p>'+links.map(x=>'<a class="gm" href="'+x.u+'" target="_blank" rel="noopener">'+x.l+'</a>').join(""):'')+'</div>';
+      el.append(r);
       g.pts.forEach((p,i)=>{if(typeof p!=="string"||i===0)return;const s=ss.find(x=>x.id===p);if(s&&g.k==="conn"&&i===g.pts.length-1)add(s)});
     });
     ss.forEach(s=>{if(s.id!=="hrc")add(s)});
   });
-  const n=document.createElement("p");n.className="note";n.textContent="Times are a guide. Walking times assume about 5 km an hour without stops. Walking routes come from OpenStreetMap. Tube rides are drawn as straight dotted lines.";el.append(n);
+  const n=document.createElement("p");n.className="note";n.textContent="Tap a title to open it in Google Maps. Tap anywhere else on the row to see details. Walking times assume about 5 km an hour without stops. Tube rides are drawn as straight dotted lines.";el.append(n);
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{day=b.dataset.d;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
 (()=>{const t=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});day=t>="2026-12-04"?"fri":"thu";document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===day));draw()})();
