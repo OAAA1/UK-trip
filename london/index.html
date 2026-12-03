@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;--go:#e4572e;--link:#3f4a55;--chip:#e7eef2;--warn:#8a5a00;--warnbg:#fff3d6}
+:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;--key:#1d4ed8;--conn:#8c97a3;--tube:#2b333b;--chip:#e7eef2;--warn:#8a5a00;--warnbg:#fff3d6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
@@ -23,23 +23,26 @@ h1{font:700 1.4rem "Space Grotesk",system-ui,sans-serif;margin:0}
 #map{height:56vh;min-height:320px;background:#dfe6ea}
 .legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font-size:.85rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:26px;height:0;border-top:4px solid var(--go);border-radius:2px;display:inline-block}
-.sw.l{border-top:3px dashed var(--link)}
+.sw{width:26px;height:0;border-top:5px solid var(--key);border-radius:2px;display:inline-block}
+.sw.c{border-top:4px solid var(--conn)}
+.sw.t{border-top:4px dotted var(--tube)}
 .sum{padding:6px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font-size:.85rem;color:var(--muted)}
-main{max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+main{max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px}
 h2{font:700 1.1rem "Space Grotesk",system-ui,sans-serif;margin:10px 0 0}
-.stop{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--go);border-radius:12px;padding:10px 12px;display:flex;gap:10px;cursor:pointer}
-.stop .n{flex:none;width:28px;height:28px;border-radius:14px;background:var(--go);color:#fff;font:700 .85rem Inter,sans-serif;display:grid;place-items:center}
+.stop{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--key);border-radius:12px;padding:10px 12px;display:flex;gap:10px;cursor:pointer}
+.stop.opt{border-left-color:var(--conn)}
+.stop .n{flex:none;width:28px;height:28px;border-radius:14px;background:var(--key);color:#fff;font:700 .85rem Inter,sans-serif;display:grid;place-items:center}
 .stop b{display:block}
 .stop .t{color:var(--muted);font-size:.85rem}
 .stop p{margin:2px 0 0}
 .flag{display:inline-block;margin-top:4px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:1px 8px;font-size:.8rem;font-weight:600}
-.link{display:flex;gap:10px;align-items:flex-start;padding:2px 12px 2px 26px;color:var(--muted);font-size:.88rem}
-.link i{flex:none;width:0;align-self:stretch;border-left:3px dashed var(--link);margin-right:8px}
-.leg{display:flex;gap:10px;align-items:center;padding:2px 12px 2px 26px;color:var(--muted);font-size:.85rem}
-.leg i{flex:none;width:0;height:22px;border-left:4px solid var(--go);margin-right:8px}
-.pin{width:26px;height:26px;border-radius:13px;background:var(--go);color:#fff;font:700 13px Inter,sans-serif;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.pin.s{background:var(--accent)}
+.leg{display:flex;align-items:stretch;gap:10px;padding:2px 12px 2px 24px;color:var(--muted);font-size:.86rem}
+.leg i{flex:none;width:0;min-height:20px;margin-right:8px}
+.leg.key i{border-left:5px solid var(--key)}
+.leg.conn i{border-left:4px solid var(--conn)}
+.leg.tube i{border-left:4px dotted var(--tube)}
+.pin{width:26px;height:26px;border-radius:13px;background:var(--key);color:#fff;font:700 13px Inter,sans-serif;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.s{background:var(--accent)}.pin.o{background:var(--conn)}
 .note{font-size:.85rem;color:var(--muted)}
 </style>
 </head>
@@ -48,61 +51,72 @@ h2{font:700 1.1rem "Space Grotesk",system-ui,sans-serif;margin:10px 0 0}
 <div class="tabs" id="tabs">
   <button data-d="thu">Today, Thu 3</button>
   <button data-d="fri">Tomorrow, Fri 4</button>
-  <button data-d="all">Whole walk</button>
+  <button data-d="all">Both days</button>
 </div>
 <div id="map"></div>
-<div class="legend"><span><i class="sw"></i>Worth walking</span><span><i class="sw l"></i>Just getting there, take the Tube</span></div>
+<div class="legend"><span><i class="sw"></i>Main sights</span><span><i class="sw c"></i>Connecting walk</span><span><i class="sw t"></i>Tube</span></div>
 <div class="sum" id="sum"></div>
 <main id="list"></main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const P = {
-  hrc:[51.50388,-0.14903], harrods:[51.49941,-0.16323], pav:[51.49347,-0.15891], dyk:[51.49144,-0.15966], sloane:[51.49234,-0.15652],
-  oldbond:[51.50785,-0.14120], oxbond:[51.51456,-0.14640], oxcirc:[51.51520,-0.14190], carnaby:[51.51319,-0.13885], compton:[51.51310,-0.13130],
-  nhg:[51.50900,-0.19660], porto:[51.51700,-0.20585], portog:[51.51950,-0.20800], camdent:[51.53920,-0.14260], stables:[51.54238,-0.14867],
-  lbs:[51.50490,-0.08640], borough:[51.50558,-0.09048], sky:[51.51124,-0.08355], h22:[51.51453,-0.08297],
-  covent:[51.51150,-0.12252], leic:[51.51030,-0.13010], traf:[51.50800,-0.12810]
+  hrc:[51.50388,-0.14903], ww:[51.50720,-0.15500],
+  harrods:[51.49941,-0.16323], pavN:[51.49720,-0.15990], pav:[51.49347,-0.15891], dyk:[51.49144,-0.15966], sloane:[51.49234,-0.15652],
+  greenpk:[51.50672,-0.14275], oldbond:[51.50785,-0.14120], oxbond:[51.51456,-0.14640], oxcirc:[51.51520,-0.14190], gtmarl:[51.51400,-0.14000],
+  carnaby:[51.51319,-0.13885], compton:[51.51310,-0.13130], picc:[51.50998,-0.13450], leic:[51.51030,-0.13010], traf:[51.50800,-0.12810],
+  hpcStn:[51.50302,-0.15270], nhg:[51.50900,-0.19660], porto:[51.51700,-0.20585], portog:[51.51950,-0.20800],
+  bank:[51.51330,-0.08900], lbN:[51.50890,-0.08770], lbS:[51.50620,-0.08780], borough:[51.50558,-0.09048], cath:[51.50610,-0.08970],
+  hays:[51.50640,-0.08380], belfast:[51.50650,-0.08100], tbS:[51.50400,-0.07530], tbN:[51.50700,-0.07490], tower:[51.50810,-0.07590]
 };
 const STOPS = [
-  {id:"hrc", d:"both", n:"S", name:"Hard Rock Cafe", t:"Start", note:"Hyde Park Corner. Winter Wonderland is just across the road in Hyde Park."},
-  {id:"harrods", d:"thu", n:1, name:"Knightsbridge and Harrods", t:"about 14:15", note:"Walk along Knightsbridge, the street of luxury shops. Harrods food halls on the ground floor are the highlight. Open till 21:00."},
-  {id:"pav", d:"thu", n:2, name:"Pavilion Road, Chelsea", t:"about 14:55", note:"The street from your Chelsea video. Small food shops and cafes along a quiet lane."},
-  {id:"dyk", d:"thu", n:3, name:"Duke of York Square and King's Road", t:"about 15:15", note:"Chelsea's shopping square, then a few minutes along King's Road. Sunset is 15:52."},
-  {id:"oldbond", d:"thu", n:4, name:"Bond Street", t:"about 16:05", note:"Start at Piccadilly and walk north up Old Bond Street then New Bond Street. Luxury shops, lit up for Christmas."},
-  {id:"oxbond", d:"thu", n:5, name:"Oxford Street", t:"about 16:25", note:"Turn right onto Oxford Street. Christmas lights overhead."},
-  {id:"oxcirc", d:"thu", n:6, name:"Regent Street", t:"about 16:35", note:"At Oxford Circus turn right down Regent Street, London's best-known Christmas lights."},
-  {id:"compton", d:"thu", n:7, name:"Carnaby Street and Soho", t:"about 16:45 to 17:00", note:"Left into Carnaby Street, then east through Soho to Old Compton Street."},
-  {id:"porto", d:"fri", n:8, name:"Notting Hill and Portobello Road", t:"about 9:45 to 11:15", note:"Friday is a full market day. Stalls set up 9 to 10 in winter. Pastel houses around Portobello Road and Westbourne Grove."},
-  {id:"stables", d:"fri", n:9, name:"Camden Market", t:"about 12:00 to 13:15", note:"Camden High Street, Camden Lock by the canal, then the Stables Market. Street food everywhere."},
-  {id:"borough", d:"fri", n:10, name:"Borough Market", t:"about 13:45 to 14:45", note:"London's famous food market. Open 10:00 to 17:00, busiest after 12."},
-  {id:"sky", d:"fri", n:11, name:"Sky Garden", t:"about 15:00 to 16:00", note:"Free, but book a slot, released up to 3 weeks ahead. You get 1 hour. Sunset is about 15:52.", flag:"Book a slot"},
-  {id:"h22", d:"fri", n:12, name:"Horizon 22", t:"about 16:15 to 17:00", note:"Free, Europe's highest free viewing gallery, level 58. Open till 18:00. Book online, or scan the QR code at the entrance if slots are left.", flag:"Book a slot"},
-  {id:"covent", d:"fri", n:13, name:"Covent Garden", t:"evening", note:"Christmas market and the big tree in the piazza."},
-  {id:"leic", d:"fri", n:14, name:"Leicester Square", t:"evening", note:"Christmas market around the ice rink, 10:00 to 22:00."},
-  {id:"traf", d:"fri", n:15, name:"Trafalgar Square", t:"evening", note:"Christmas market in front of the National Gallery, 10:00 to 22:00."}
+  {id:"hrc", d:"both", n:"S", name:"Hard Rock Cafe", t:"start", note:"Hyde Park Corner."},
+  {id:"harrods", d:"thu", n:1, name:"Knightsbridge and Harrods", t:"about 14:15 to 14:45", note:"Walk along Knightsbridge, the luxury shopping street. Harrods food halls on the ground floor are the highlight."},
+  {id:"pav", d:"thu", n:2, name:"Pavilion Road, Chelsea", t:"about 14:55", note:"The street from your Chelsea video. Small food shops and cafes on a quiet lane."},
+  {id:"dyk", d:"thu", n:3, name:"Duke of York Square and King's Road", t:"about 15:15", note:"Chelsea's shopping square. Sunset is 15:52."},
+  {id:"oldbond", d:"thu", n:4, name:"Bond Street", t:"about 15:55", note:"Old Bond Street then New Bond Street, luxury shops lit for Christmas."},
+  {id:"oxbond", d:"thu", n:5, name:"Oxford Street", t:"about 16:15", note:"Turn right along Oxford Street under the Christmas lights."},
+  {id:"oxcirc", d:"thu", n:6, name:"Regent Street", t:"about 16:25", note:"At Oxford Circus turn right down Regent Street, London's best-known lights."},
+  {id:"carnaby", d:"thu", n:7, name:"Carnaby Street", t:"about 16:35", note:"Left off Regent Street. The 1960s fashion street, big Christmas decorations."},
+  {id:"compton", d:"thu", n:8, name:"Soho", t:"about 16:50", note:"Through Soho to Old Compton Street, the heart of the area."},
+  {id:"leic", d:"thu", n:9, name:"Coventry Street and Leicester Square", t:"about 17:10", note:"From Piccadilly Circus along Coventry Street, the short street of brand stores, to the Christmas market around the ice rink. Open till 22:00."},
+  {id:"traf", d:"thu", n:10, name:"Trafalgar Square", t:"about 17:25", note:"Christmas market in front of the National Gallery, open till 22:00."},
+  {id:"ww", d:"thu", n:"+", opt:true, name:"Winter Wonderland, optional", t:"evening", note:"In Hyde Park, right across from the Hard Rock Cafe. Open till about 22:00. Check if entry needs a ticket."},
+  {id:"porto", d:"fri", n:11, name:"Notting Hill and Portobello Road", t:"about 9:45 to 11:30", note:"Friday is a full market day. Stalls set up 9 to 10 in winter. Pastel houses along and around Portobello Road."},
+  {id:"lbN", d:"fri", n:12, name:"London Bridge", t:"about 12:15", note:"Walk across from the City. Tower Bridge is on your left."},
+  {id:"borough", d:"fri", n:13, name:"Borough Market", t:"about 12:25 to 13:30", note:"London's famous food market. Open till 17:00, busiest after 12."},
+  {id:"belfast", d:"fri", n:14, name:"Riverside walk", t:"about 13:40", note:"Past Southwark Cathedral, Hay's Galleria and the warship HMS Belfast along the Thames."},
+  {id:"tbS", d:"fri", n:15, name:"Tower Bridge", t:"about 13:55", note:"Walk across it. The high walkways and glass floor are a paid exhibition."},
+  {id:"tower", d:"fri", n:16, name:"Tower of London", t:"about 14:05", note:"William the Conqueror's fortress and the crown jewels. Paid, allow 2 to 3 hours if you go in."}
 ];
-// k: go = worth walking, link = just getting there
+// k: key = main sights (blue), conn = connecting walk (grey), tube = ride (dotted, straight line)
 const SEGS = [
-  {d:"thu", k:"go", pts:["hrc",[51.50220,-0.15600],"harrods"]},
-  {d:"thu", k:"go", pts:["harrods",[51.49720,-0.15990],"pav","dyk","sloane"]},
-  {d:"thu", k:"link", pts:["sloane","oldbond"], tube:"Tube from Sloane Square to Victoria, then the Victoria line one stop to Green Park. About 15 min. Walk 5 min up Piccadilly to Old Bond Street."},
-  {d:"thu", k:"go", pts:["oldbond",[51.51100,-0.14330],"oxbond","oxcirc",[51.51330,-0.13990],"carnaby",[51.51350,-0.13500],"compton"]},
-  {d:"fri", k:"link", pts:["hrc","nhg"], tube:"From your hotel, Central line from Marble Arch to Notting Hill Gate, 3 stops, about 10 min."},
-  {d:"fri", k:"go", pts:["nhg",[51.51080,-0.20000],"porto","portog"]},
-  {d:"fri", k:"link", pts:["portog","camdent"], tube:"Walk back to Notting Hill Gate. Central line to Tottenham Court Road, then the Northern line north to Camden Town. About 35 min."},
-  {d:"fri", k:"go", pts:["camdent",[51.54130,-0.14600],"stables"]},
-  {d:"fri", k:"link", pts:["stables","lbs"], tube:"Northern line from Camden Town to London Bridge, direct. Take a train going via Bank. About 20 min."},
-  {d:"fri", k:"go", pts:["lbs","borough",[51.50800,-0.08770],"sky","h22"]},
-  {d:"fri", k:"link", pts:["h22","covent"], tube:"Central line from Bank to Holborn, then walk 8 min to Covent Garden. Or a taxi, about 15 min."},
-  {d:"fri", k:"go", pts:["covent","leic","traf"]}
+  {d:"thu", k:"key", pts:["hrc",[51.50220,-0.15600],"harrods"], txt:"Along Knightsbridge"},
+  {d:"thu", k:"conn", pts:["harrods","pavN"], txt:"Round the back of Harrods to Pavilion Road"},
+  {d:"thu", k:"key", pts:["pavN","pav","dyk"], txt:"Down Pavilion Road to Duke of York Square"},
+  {d:"thu", k:"conn", pts:["dyk","sloane"], txt:"To Sloane Square station"},
+  {d:"thu", k:"tube", pts:["sloane","greenpk"], txt:"Sloane Square to Victoria, then Victoria line one stop to Green Park. About 15 min"},
+  {d:"thu", k:"conn", pts:["greenpk","oldbond"], txt:"Along Piccadilly to Old Bond Street"},
+  {d:"thu", k:"key", pts:["oldbond",[51.51100,-0.14330],"oxbond","oxcirc","gtmarl","carnaby",[51.51350,-0.13500],"compton"], txt:"Bond Street, Oxford Street, Regent Street, Carnaby Street, Soho"},
+  {d:"thu", k:"conn", pts:["compton",[51.51180,-0.13300],"picc"], txt:"Down to Piccadilly Circus"},
+  {d:"thu", k:"key", pts:["picc","leic"], txt:"Coventry Street to Leicester Square"},
+  {d:"thu", k:"conn", pts:["leic","traf"], txt:"Down to Trafalgar Square"},
+  {d:"fri", k:"conn", pts:["hrc","hpcStn"], txt:"To Hyde Park Corner station"},
+  {d:"fri", k:"tube", pts:["hpcStn","nhg"], txt:"Piccadilly line to Gloucester Road, then Circle line to Notting Hill Gate. About 20 min. Or a taxi, about 15 min"},
+  {d:"fri", k:"conn", pts:["nhg",[51.51080,-0.20000]], txt:"Up Pembridge Road"},
+  {d:"fri", k:"key", pts:[[51.51080,-0.20000],"porto","portog"], txt:"Portobello Road market"},
+  {d:"fri", k:"conn", pts:["portog","nhg"], txt:"Back to Notting Hill Gate station"},
+  {d:"fri", k:"tube", pts:["nhg","bank"], txt:"Central line from Notting Hill Gate to Bank, direct. About 25 min"},
+  {d:"fri", k:"conn", pts:["bank","lbN"], txt:"Down King William Street"},
+  {d:"fri", k:"key", pts:["lbN","lbS","borough"], txt:"Over London Bridge to Borough Market"},
+  {d:"fri", k:"key", pts:["borough","cath","hays","belfast","tbS","tbN","tower"], txt:"Along the river to Tower Bridge, across it to the Tower of London"}
 ];
 const ll = p => typeof p === "string" ? P[p] : p;
-const map = L.map("map",{zoomControl:true,attributionControl:true}).setView([51.512,-0.14],12);
+const map = L.map("map").setView([51.51,-0.14],13);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(map);
 const layer = L.layerGroup().addTo(map);
-let cache = {}; try{cache = JSON.parse(localStorage.getItem("ldn-routes-v1")||"{}")}catch(_){}
-const saveCache = () => {try{localStorage.setItem("ldn-routes-v1",JSON.stringify(cache))}catch(_){}};
+let cache = {}; try{cache = JSON.parse(localStorage.getItem("ldn-routes-v2")||"{}")}catch(_){}
+const saveCache = () => {try{localStorage.setItem("ldn-routes-v2",JSON.stringify(cache))}catch(_){}};
 async function route(pts){
   const key = pts.map(p=>ll(p).join(",")).join(";");
   if(cache[key]) return cache[key];
@@ -113,55 +127,49 @@ async function route(pts){
     if(j.routes && j.routes[0]){const out={c:j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]),m:j.routes[0].distance};cache[key]=out;saveCache();return out}
   }catch(_){}
   const cs = pts.map(ll); let m=0; for(let i=1;i<cs.length;i++) m+=map.distance(cs[i-1],cs[i])*1.25;
-  return {c:cs,m,approx:true};
+  return {c:cs,m};
 }
 const km = m => (m/1000).toFixed(1)+" km";
 const mins = m => Math.round(m/80)+" min";
+const STYLE = {key:{color:"#1d4ed8",weight:6,opacity:.9}, conn:{color:"#8c97a3",weight:5,opacity:.9}, tube:{color:"#2b333b",weight:4,opacity:.85,dashArray:"1 9",lineCap:"round"}};
 let day = "thu", token = 0;
-function pin(s){return L.divIcon({className:"",html:'<div class="pin'+(s.n==="S"?" s":"")+'">'+s.n+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}
+function pin(s){return L.divIcon({className:"",html:'<div class="pin'+(s.n==="S"?" s":s.opt?" o":"")+'">'+s.n+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}
 async function draw(){
   const my = ++token; layer.clearLayers();
   const segs = SEGS.filter(s=>day==="all"||s.d===day);
   const stops = STOPS.filter(s=>day==="all"||s.d===day||s.d==="both");
-  const bounds = L.latLngBounds(stops.map(s=>P[s.id]));
   stops.forEach(s=>L.marker(P[s.id],{icon:pin(s)}).bindPopup("<b>"+s.name+"</b><br>"+s.note).addTo(layer));
-  map.fitBounds(bounds,{padding:[30,30]});
-  const res = await Promise.all(segs.map(s=>route(s.pts)));
+  map.fitBounds(L.latLngBounds(stops.map(s=>P[s.id])),{padding:[30,30]});
+  const res = await Promise.all(segs.map(s=>s.k==="tube"?Promise.resolve({c:s.pts.map(ll),m:0}):route(s.pts)));
   if(my!==token) return;
-  let go=0, link=0;
-  res.forEach((r,i)=>{const s=segs[i];
-    if(s.k==="go"){go+=r.m;L.polyline(r.c,{color:"#e4572e",weight:5,opacity:.9}).addTo(layer)}
-    else{link+=r.m;L.polyline(r.c,{color:"#3f4a55",weight:4,opacity:.9,dashArray:"4 9",lineCap:"round"}).bindPopup(s.tube).addTo(layer)}
-    s.m=r.m;
-  });
-  document.getElementById("sum").textContent = "Worth walking "+km(go)+", about "+mins(go)+" on foot. Getting-there parts "+km(link)+" if walked, or take the Tube.";
+  const tot={key:0,conn:0,tube:0};
+  res.forEach((r,i)=>{const s=segs[i];s.m=r.m;tot[s.k]+=s.k==="tube"?1:r.m;
+    const line=L.polyline(r.c,STYLE[s.k]).bindPopup(s.txt).addTo(layer); if(s.k==="key") line.bringToFront();});
+  document.getElementById("sum").textContent="Main sights "+km(tot.key)+", connecting walks "+km(tot.conn)+", "+tot.tube+" Tube ride"+(tot.tube===1?"":"s")+". About "+mins(tot.key+tot.conn)+" of walking in total.";
   list(segs);
 }
 function list(segs){
   const el = document.getElementById("list"); el.innerHTML="";
   const days = day==="all"?["thu","fri"]:[day];
-  const title = {thu:"Today, Thu 3 Dec, 14:00 to 17:00",fri:"Tomorrow, Fri 4 Dec"};
+  const title = {thu:"Today, Thu 3 Dec, from 14:00",fri:"Tomorrow, Fri 4 Dec, from about 9:15"};
   days.forEach(d=>{
     const h=document.createElement("h2");h.textContent=title[d];el.append(h);
-    const ss=STOPS.filter(s=>s.d===d||s.d==="both");
-    const dsegs=segs.filter(s=>s.d===d);
-    const add=(s)=>{const c=document.createElement("div");c.className="stop";
-      c.innerHTML='<span class="n" style="'+(s.n==="S"?"background:var(--accent)":"")+'">'+s.n+'</span><div><b>'+s.name+'</b><span class="t">'+s.t+'</span><p>'+s.note+'</p>'+(s.flag?'<span class="flag">'+s.flag+'</span>':'')+'</div>';
+    const ss=STOPS.filter(s=>s.d===d||s.d==="both"), seen=new Set();
+    const add=s=>{if(seen.has(s.id))return;seen.add(s.id);const c=document.createElement("div");c.className="stop"+(s.opt?" opt":"");
+      c.innerHTML='<span class="n" style="'+(s.n==="S"?"background:var(--accent)":s.opt?"background:var(--conn)":"")+'">'+s.n+'</span><div><b>'+s.name+'</b><span class="t">'+s.t+'</span><p>'+s.note+'</p>'+(s.flag?'<span class="flag">'+s.flag+'</span>':'')+'</div>';
       c.onclick=()=>{map.setView(P[s.id],16);window.scrollTo({top:0,behavior:"smooth"})};el.append(c)};
-    const seen=new Set();
-    dsegs.forEach(g=>{
-      g.pts.filter(p=>typeof p==="string").forEach(id=>{const s=ss.find(x=>x.id===id);if(s&&!seen.has(id)){if(g.k==="go"||id===g.pts[0]){seen.add(id);add(s)}}});
-      const r=document.createElement("div");
-      if(g.k==="link"){r.className="link";r.innerHTML='<i></i><span>'+g.tube+(g.m?' Walking it instead is '+km(g.m)+'.':'')+'</span>'}
-      else{r.className="leg";r.innerHTML='<i></i><span>Walk '+(g.m?km(g.m)+', about '+mins(g.m):'')+'</span>'}
-      el.append(r);
+    segs.filter(g=>g.d===d).forEach(g=>{
+      g.pts.forEach((p,i)=>{if(typeof p!=="string")return;const s=ss.find(x=>x.id===p);if(s&&(i===0||g.k==="key"))add(s)});
+      const r=document.createElement("div");r.className="leg "+g.k;
+      r.innerHTML='<i></i><span>'+g.txt+(g.k!=="tube"&&g.m?', '+km(g.m)+', about '+mins(g.m):'')+'</span>';el.append(r);
+      g.pts.forEach((p,i)=>{if(typeof p!=="string"||i===0)return;const s=ss.find(x=>x.id===p);if(s&&g.k==="conn"&&i===g.pts.length-1)add(s)});
     });
-    ss.forEach(s=>{if(!seen.has(s.id)&&s.id!=="hrc"){seen.add(s.id);add(s)}});
+    ss.forEach(s=>{if(s.id!=="hrc")add(s)});
   });
-  const n=document.createElement("p");n.className="note";n.textContent="Times are a guide. Walking times assume about 5 km an hour without stops. Routes come from OpenStreetMap walking directions.";el.append(n);
+  const n=document.createElement("p");n.className="note";n.textContent="Times are a guide. Walking times assume about 5 km an hour without stops. Walking routes come from OpenStreetMap. Tube rides are drawn as straight dotted lines.";el.append(n);
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{day=b.dataset.d;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
-(()=>{const t=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});day=t>="2026-12-04"?"fri":"thu";document.querySelector('#tabs [data-d="'+day+'"]').setAttribute("aria-pressed","true");document.querySelectorAll("#tabs button").forEach(x=>{if(!x.hasAttribute("aria-pressed"))x.setAttribute("aria-pressed","false")});draw()})();
+(()=>{const t=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});day=t>="2026-12-04"?"fri":"thu";document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===day));draw()})();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js").catch(()=>{})}
 </script>
 </body>
