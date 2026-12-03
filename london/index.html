@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;--go:#e4572e;--link:#7d8a96;--chip:#e7eef2;--warn:#8a5a00;--warnbg:#fff3d6}
+:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;--go:#e4572e;--link:#3f4a55;--chip:#e7eef2;--warn:#8a5a00;--warnbg:#fff3d6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
@@ -131,7 +131,7 @@ async function draw(){
   let go=0, link=0;
   res.forEach((r,i)=>{const s=segs[i];
     if(s.k==="go"){go+=r.m;L.polyline(r.c,{color:"#e4572e",weight:5,opacity:.9}).addTo(layer)}
-    else{link+=r.m;L.polyline(r.c,{color:"#7d8a96",weight:3,opacity:.85,dashArray:"6 8"}).bindPopup(s.tube).addTo(layer)}
+    else{link+=r.m;L.polyline(r.c,{color:"#3f4a55",weight:4,opacity:.9,dashArray:"4 9",lineCap:"round"}).bindPopup(s.tube).addTo(layer)}
     s.m=r.m;
   });
   document.getElementById("sum").textContent = "Worth walking "+km(go)+", about "+mins(go)+" on foot. Getting-there parts "+km(link)+" if walked, or take the Tube.";
