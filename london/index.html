@@ -64,8 +64,8 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .leg .body{padding:0 12px 8px 50px;color:var(--muted);font-size:.85rem}
 .leg .body p{margin:0 0 4px}
 @media (min-width:900px){
-  body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:auto auto auto auto 1fr;height:100vh}
-  header,.tabs,.legend,.sum{grid-column:1}
+  body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);height:100vh}
+  header{grid-column:1;grid-row:1}.tabs{grid-column:1;grid-row:2;min-height:48px}.legend{grid-column:1;grid-row:3}.sum{grid-column:1;grid-row:4;padding-bottom:8px}
   #map{grid-column:1;grid-row:5;height:auto;min-height:0}
   main{grid-column:2;grid-row:1 / 6;overflow-y:auto;max-width:none;margin:0;height:100vh;border-left:1px solid var(--line);background:var(--bg)}
 }
