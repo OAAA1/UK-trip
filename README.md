@@ -1,9 +1,7 @@
-# UK trip
+# List
 
-Trip planner pages, served with GitHub Pages and installable on a phone as an app.
+Pickup bed cover shops in Dubai and Sharjah on a map, with phone numbers and Instagram, sorted by distance from Nad Al Hamar or from where you are.
 
-- `edinburgh/` is the Edinburgh day planner. Move activity blocks between days, pick places to eat, and the map, times and walking or taxi legs update.
-- Leg paths come live from the OpenStreetMap routing service at routing.openstreetmap.de and are kept in the browser.
-- Map tiles © OpenStreetMap contributors, ODbL. Photo credits are in CREDITS.md.
-
-To install on a phone, open the site in Safari or Chrome and choose Add to Home Screen.
+- `shops.js` holds the shops. Edit a line there to change a phone number, price or pin.
+- `app.js` draws the map and the list. Ticks and quotes are saved only on the phone that made them.
+- `sw.js` keeps the page usable on a weak signal.

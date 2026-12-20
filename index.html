@@ -2,34 +2,134 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f5e78">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>List</title>
+<meta name="description" content="Pickup bed cover shops in Dubai and Sharjah on a map, sorted by distance.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="List">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="icon" href="icons/icon-192.png">
-<title>UK Trip</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
 <style>
-:root{--bg:#eef1f3;--surface:#fff;--fg:#18222c;--muted:#56636f;--line:#d3d9de;--accent:#0f5e78;color-scheme:light dark}
-@media (prefers-color-scheme: dark){:root{--bg:#12181e;--surface:#1b232b;--fg:#e8edf1;--muted:#9aa8b4;--line:#33404b;--accent:#6cc3de}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;
-  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-h1{font:700 1.6rem "Space Grotesk",system-ui,sans-serif;margin:0}
-p{margin:0;color:var(--muted)}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px}
-a.card b{display:block;font:600 1.1rem "Space Grotesk",system-ui,sans-serif}
-.soon{opacity:.6;border-left-color:var(--line)}
+:root{--ink:#17212b;--soft:#556270;--line:#dfe4ea;--bg:#f4f6f8;--card:#fff;--blue:#1557c0;--blue2:#e8f0fc;--green:#1a7f4b;--green2:#e6f4ec;--grey:#6d7985;--toph:380px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:0 1px 0 var(--line),0 6px 14px -10px rgba(20,40,70,.35)}
+.typing .top{position:static}
+.mapbox{position:relative;height:38vh;height:38dvh;min-height:210px;background:#e6eaee}
+#map{position:absolute;inset:0;background:#e9edf0}
+.locate{position:absolute;right:12px;bottom:26px;z-index:500;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;box-shadow:0 2px 8px rgba(20,40,70,.3)}
+.locate[aria-pressed=true]{background:var(--blue);color:#fff}
+.locate svg{width:24px;height:24px}
+.bar{display:flex;gap:8px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
+.seg{display:flex;flex:1;background:#edf1f5;border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(20,40,70,.18)}
+main{padding:14px max(12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:680px;margin:0 auto}
+h1{font-size:21px;line-height:1.2;margin:0}
+h2{font-size:17px;margin:26px 2px 8px}
+.sub{margin:3px 0 0;color:var(--soft);font-size:14.5px}
+.msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4dc;color:#5d4300;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:#fff;font-size:14.5px;font-weight:600;color:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--blue2);border-color:#b9d0f5;color:var(--blue)}
+ol,ul{list-style:none;margin:0;padding:0}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px}
+.ask summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary span{color:var(--soft);font-weight:500;font-size:14.5px}
+.ask label{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 14px;border-top:1px solid #eef1f4}
+.ask input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.ask .clear{width:100%;min-height:46px;border:0;border-top:1px solid #eef1f4;background:none;color:var(--blue);font-weight:600}
+.shop{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:6px 12px 12px 2px;scroll-margin-top:calc(var(--toph) + 10px)}
+.shop.on{border-color:var(--blue);box-shadow:0 0 0 2px #cfe0fb}
+.tick{flex:none;width:46px;height:46px;border:0;background:none;display:grid;place-items:center;padding:0}
+.tick i{width:26px;height:26px;border:2px solid #aab5c0;border-radius:50%;display:grid;place-items:center;color:#fff}
+.tick svg{width:16px;height:16px;stroke-width:3;opacity:0}
+.tick[aria-pressed=true] i{background:var(--green);border-color:var(--green)}
+.tick[aria-pressed=true] svg{opacity:1}
+.body{flex:1;min-width:0}
+.name{display:flex;gap:8px;align-items:flex-start;width:100%;min-height:40px;padding:8px 0 0;border:0;background:none;text-align:left;font-weight:700;font-size:17px;line-height:1.25}
+.num{flex:none;min-width:24px;height:22px;padding:0 5px;border-radius:11px;background:var(--blue);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.call .num{background:var(--grey)}
+.done .num{background:var(--green)}
+.done .name span{color:var(--soft)}
+.meta{margin:3px 0 0;color:var(--soft);font-size:14.5px}
+.meta b{color:var(--ink)}
+.covers{margin:7px 0 0;font-size:15px}
+.covers li{padding:1px 0}
+.more{border:0;background:none;padding:6px 8px 6px 0;min-height:36px;color:var(--blue);font-weight:600;font-size:14.5px}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:10px}
+.acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:11px;background:#f1f4f7;color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:600}
+.acts a svg{width:20px;height:20px}
+.acts a.main{background:var(--blue);color:#fff}
+.quote{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14.5px;color:var(--soft)}
+.quote input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #c5ced7;border-radius:10px;background:#fff;font-size:16px}
+.empty{padding:20px 4px;color:var(--soft)}
+.foot{margin:18px 2px 0;color:var(--soft);font-size:13.5px}
+.pin{display:grid;place-items:center;width:42px;height:42px}
+.pin b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:14px;border:2px solid #fff;background:var(--blue);color:#fff;font:700 12.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 1px 5px rgba(10,30,60,.5)}
+.pin.call b{background:var(--grey);min-width:23px;height:23px;font-size:11px}
+.pin.done b{background:var(--green)}
+.pin.rough b{border-style:dashed;border-color:#ffe08a}
+.pin.on b{transform:scale(1.35);box-shadow:0 0 0 4px rgba(21,87,192,.3),0 2px 8px rgba(10,30,60,.5)}
+.me b{display:block;width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 6px rgba(0,0,0,.4)}
+.home b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#17212b;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(10,30,60,.5)}
+.home svg{width:15px;height:15px}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.75)!important}
+.leaflet-container{font:inherit}
+@media (min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(420px,1fr);align-items:start}
+ .top{height:100vh;display:flex;flex-direction:column;box-shadow:1px 0 0 var(--line)}
+ .mapbox{flex:1;height:auto;order:2}
+ main{padding-top:20px;margin:0}
+ .shop{scroll-margin-top:12px}
+}
+@media (prefers-reduced-motion:no-preference){.pin b{transition:transform .15s}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.9.7 2.800a2 2 0 0 1-.5 2.100L8.1 9.900a16 16 0 0 0 6 6l1.3-1.300a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.500a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.700a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.500V21h-6v-6H9v6H3z"/></symbol>
+</svg>
+<div class="top" id="top">
+ <div class="mapbox">
+  <div id="map" aria-label="Map of the shops"></div>
+  <button class="locate" id="locate" aria-label="Show my location" aria-pressed="false"><svg><use href="#i-loc"/></svg></button>
+ </div>
+ <div class="bar"><div class="seg" role="group" aria-label="Sort by distance from">
+  <button id="m-home" aria-pressed="true">Nad Al Hamar</button><button id="m-me" aria-pressed="false">Near me</button>
+ </div></div>
+</div>
 <main>
-  <h1>UK trip</h1>
-  <p>27 November to early December 2026. Add this page to your home screen to use it like an app.</p>
-  <a class="card" href="edinburgh/"><b>Edinburgh planner</b><span>Sun 29 and Mon 30. Blocks, map, routes and places to eat.</span></a>
-  <a class="card" href="edinburgh/walk/"><b>Evening walk</b><span>George Street, Princes Street and the Christmas market.</span></a>
-  <a class="card" href="london/"><b>London walks</b><span>Today and tomorrow on a map. Blue is the main sights, grey connects them, dots are Tube rides.</span></a>
+ <h1>Bed cover shops</h1>
+ <p class="sub" id="sub"></p>
+ <p class="msg" id="msg" role="status" hidden></p>
+ <div class="chips"><button id="f-all" aria-pressed="false"></button><button id="f-hide" aria-pressed="false">Hide done</button></div>
+ <details class="ask" id="ask"><summary>Ask before you pay <span id="askn"></span></summary><div id="askl"></div><button class="clear" id="askc">Clear for the next shop</button></details>
+ <ol id="list"></ol>
+ <section id="online"><h2>No shop address</h2><ol id="list2"></ol></section>
+ <p class="foot">Prices in AED, seen on 19 Dec 2026. Pins with a yellow dashed ring are approximate. Directions opens the shop in Google Maps.</p>
 </main>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+<script src="lib/leaflet.js"></script>
+<script src="shops.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
