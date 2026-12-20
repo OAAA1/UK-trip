@@ -25,9 +25,17 @@ const fmt = d => d < 0.95 ? Math.max(50, Math.round(d * 20) * 50) + " m" : d < 9
 const dist = s => mode === "me" && me ? km(me, s.p) : (s.k != null ? s.k : km(HOME, s.p));
 
 /* map */
-const map = L.map("map", { zoomControl: false, attributionControl: true, maxZoom: 19 }).setView([25.183, 55.362], 13);
+const map = L.map("map", { zoomControl: false, attributionControl: true, maxZoom: 18 }).setView([25.183, 55.362], 13);
 map.attributionControl.setPrefix(false);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
+// English and Arabic labels. Falls back to the standard map if that server does not answer.
+const base = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+let loaded = 0, failed = 0;
+base.on("tileload", () => loaded++);
+base.on("tileerror", () => {
+  if (++failed < 4 || loaded || !map.hasLayer(base)) return;
+  map.removeLayer(base);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: base.options.attribution }).addTo(map);
+});
 L.marker(HOME, { icon: L.divIcon({ className: "home", html: `<b>${ico("home")}</b>`, iconSize: [26, 26] }), interactive: false, zIndexOffset: -500 }).addTo(map);
 let dot = null, ring = null;
 const pins = {};
