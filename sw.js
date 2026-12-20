@@ -1,5 +1,5 @@
 // Fresh copy first, saved copy when the signal is weak. Map pictures and other sites are left alone.
-const CACHE = "list-v5";
+const CACHE = "list-v6";
 const CORE = ["./", "shops.js", "app.js", "lib/leaflet.js", "lib/leaflet.css", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {

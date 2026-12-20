@@ -43,7 +43,7 @@ let current = [];
 
 function row(s, n) {
   const d = !!done[s.id], lines = open[s.id] ? s.c : s.f ? [] : s.c.length < 4 ? s.c : s.c.slice(0, 3), wa = chat(s), h = s.o && s.o[today];
-  const maps = s.g ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.n)}&destination_place_id=${s.g}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n + " " + s.a + " " + s.e)}`;
+  const maps = s.g ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.n)}&destination_place_id=${s.g}` : s.p && !s.x ? `https://www.google.com/maps/dir/?api=1&destination=${s.p}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n + " " + s.a + " " + s.e)}`;
   const acts = [
     s.t && `<a class="main" href="tel:${s.t}">${ico("phone")}Call</a>`,
     wa && `<a href="${esc(wa)}" target="_blank" rel="noopener">${ico("chat")}WhatsApp</a>`,
