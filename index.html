@@ -67,6 +67,11 @@ ol,ul{list-style:none;margin:0;padding:0}
 .done .name span{color:var(--soft)}
 .meta{margin:3px 0 0;color:var(--soft);font-size:14.5px}
 .meta b{color:var(--ink)}
+.hrs{margin:2px 0 0;font-size:14.5px;color:var(--soft)}
+.hrs.shut{color:#b3261e;font-weight:600}
+.fit{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--green2);color:#123f27;font-size:15px}
+.fit b{font-size:13px;color:var(--green)}
+.fit li{padding:1px 0}
 .covers{margin:7px 0 0;font-size:15px}
 .covers li{padding:1px 0}
 .more{border:0;background:none;padding:6px 8px 6px 0;min-height:36px;color:var(--blue);font-weight:600;font-size:14.5px}
@@ -122,11 +127,11 @@ ol,ul{list-style:none;margin:0;padding:0}
  <h1>Bed cover shops</h1>
  <p class="sub" id="sub"></p>
  <p class="msg" id="msg" role="status" hidden></p>
- <div class="chips"><button id="f-all" aria-pressed="false"></button><button id="f-hide" aria-pressed="false">Hide done</button></div>
+ <div class="chips"><button id="f-fit" aria-pressed="false">For my Sierra</button><button id="f-all" aria-pressed="false"></button><button id="f-hide" aria-pressed="false">Hide done</button></div>
  <details class="ask" id="ask"><summary>Ask before you pay <span id="askn"></span></summary><div id="askl"></div><button class="clear" id="askc">Clear for the next shop</button></details>
  <ol id="list"></ol>
  <section id="online"><h2>No shop address</h2><ol id="list2"></ol></section>
- <p class="foot">Prices in AED, seen on 19 Dec 2026. Pins with a yellow dashed ring are approximate. Directions opens the shop in Google Maps.</p>
+ <p class="foot">Prices in AED, seen on 19 and 20 Dec 2026.</p>
 </main>
 <script src="lib/leaflet.js"></script>
 <script src="shops.js"></script>

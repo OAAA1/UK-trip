@@ -11,10 +11,13 @@ const store = {
 };
 const done = store.get("done", {}), quote = store.get("quote", {}), open = {};
 let asked = store.get("ask", {});
-let mode = store.get("mode", "home"), showAll = store.get("all", false), hideDone = store.get("hide", false);
-let me = null, watchId = null, active = null, sortedAt = null, pending = false;
+let mode = store.get("mode", "home"), showAll = store.get("all", false), hideDone = store.get("hide", false), sierra = store.get("sierra", false);
+let me = null, watchId = null, active = null, sortedAt = null, pending = false, jump = false;
 
-const ASK = ["Price fitted, with VAT", "Made for my truck and bed length", "In stock, or how many days", "Warranty in writing", "Lock, key or remote tested", "Where the rain water drains", "Card or cash only"];
+const ASK = ["Fits the 6.5 ft bed", "Price fitted, with VAT", "How many kg it holds", "Double wall aluminium", "Locks on both sides", "In stock, or how many days", "Warranty in writing", "Where the rain water drains", "Card or cash only"];
+const HELLO = "Hi, I have a 2021 GMC Sierra 1500 extended cab with the 6.5 ft bed. Do you have a bed cover for it? Please send the type, the total price fitted with VAT, how many kg it holds, and a video of one fitted with the lock.";
+const today = new Date(Date.now() + 144e5).getUTCDay(); // Dubai is UTC+4
+const chat = s => { const n = s.w && s.w.match(/wa\.me\/(\d+)$/), m = !s.w && s.t && /^05\d{8}$/.test(s.t); return n || m ? `https://wa.me/${n ? n[1] : "971" + s.t.slice(1)}?text=${encodeURIComponent(HELLO)}` : s.w; };
 
 const rad = d => d * Math.PI / 180;
 const km = (a, b) => { const x = Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
@@ -35,15 +38,15 @@ function pinIcon(s, n) {
 }
 
 /* list */
-const visible = () => SHOPS.filter(s => s.p && (showAll || s.s) && !(hideDone && done[s.id]));
+const visible = () => SHOPS.filter(s => s.p && (showAll || s.s) && (!sierra || s.f) && !(hideDone && done[s.id]));
 let current = [];
 
 function row(s, n) {
-  const d = !!done[s.id], lines = open[s.id] || s.c.length < 4 ? s.c : s.c.slice(0, 3);
+  const d = !!done[s.id], lines = open[s.id] ? s.c : s.f ? [] : s.c.length < 4 ? s.c : s.c.slice(0, 3), wa = chat(s), h = s.o && s.o[today];
   const maps = s.g ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.n)}&destination_place_id=${s.g}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n + " " + s.a + " " + s.e)}`;
   const acts = [
     s.t && `<a class="main" href="tel:${s.t}">${ico("phone")}Call</a>`,
-    s.w && `<a href="${esc(s.w)}" target="_blank" rel="noopener">${ico("chat")}WhatsApp</a>`,
+    wa && `<a href="${esc(wa)}" target="_blank" rel="noopener">${ico("chat")}WhatsApp</a>`,
     s.i && `<a href="https://www.instagram.com/${esc(s.i)}/" target="_blank" rel="noopener">${ico("cam")}Instagram</a>`,
     s.p && `<a href="${esc(maps)}" target="_blank" rel="noopener">${ico("go")}Directions</a>`
   ].filter(Boolean).join("");
@@ -52,8 +55,10 @@ function row(s, n) {
 <button class="tick" data-do="tick" aria-pressed="${d}" aria-label="Mark ${esc(s.n)} as done"><i>${ico("check")}</i></button>
 <div class="body"><button class="name" data-do="pin">${n ? `<b class="num">${n}</b>` : ""}<span>${esc(s.n)}</span></button>
 <p class="meta">${s.p ? `<b>${s.x === 2 ? "about " : ""}${fmt(dist(s))}</b>, ` : ""}${esc(place)}</p>
+${h ? `<p class="hrs${h === "closed" ? " shut" : ""}">${h === "closed" ? "Closed today" : /^open/.test(h) ? "Open 24 hours" : "Today " + esc(h)}</p>` : ""}
+${s.f ? `<div class="fit"><b>For your Sierra</b><ul>${s.f.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
 ${lines.length ? `<ul class="covers">${lines.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
-${lines.length < s.c.length ? `<button class="more" data-do="more">Show all ${s.c.length}</button>` : ""}
+${lines.length < s.c.length ? `<button class="more" data-do="more">${s.f ? "All covers here" : "Show all " + s.c.length}</button>` : ""}
 ${acts ? `<div class="acts">${acts}</div>` : ""}
 ${d || quote[s.id] ? `<label class="quote">Quote <input data-quote type="text" maxlength="80" placeholder="Price and cover they offered" value="${esc(quote[s.id] || "")}"></label>` : ""}
 </div></li>`;
@@ -63,7 +68,7 @@ function render() {
   const list = visible().map(s => ({ s, d: dist(s) })).sort((a, b) => a.d - b.d).map(o => o.s);
   current = list;
   $("list").innerHTML = list.length ? list.map((s, i) => row(s, i + 1)).join("") : `<li class="empty">Nothing left to show. Turn off Hide done to see every shop.</li>`;
-  const web = SHOPS.filter(s => !s.p && !(hideDone && done[s.id]));
+  const web = SHOPS.filter(s => !s.p && (!sierra || s.f) && !(hideDone && done[s.id]));
   $("list2").innerHTML = web.map(s => row(s, 0)).join("");
   $("online").hidden = !web.length;
   const seen = {};
@@ -76,8 +81,10 @@ function render() {
   });
   for (const id in pins) if (!seen[id]) map.removeLayer(pins[id]);
   const near = mode === "me" && me, nd = SHOPS.filter(s => done[s.id]).length, extra = SHOPS.filter(s => s.p && !s.s).length;
-  $("sub").textContent = `${list.length} shops, nearest to ${near ? "you" : "Nad Al Hamar"} first` + (nd ? `, ${nd} done` : "");
-  $("f-all").textContent = showAll ? `Showing ${extra} more to call first` : `Add ${extra} more to call first`;
+  $("sub").textContent = (near ? `${list.length} shops, nearest to you first. Straight line.` : `${list.length} shops, nearest to Nad Al Hamar first. By road.`) + (nd ? ` ${nd} done.` : "");
+  $("f-all").textContent = `${showAll ? "" : "+"}${extra} to call`;
+  $("f-all").setAttribute("aria-label", `Show ${extra} more shops with no cover found online, call first`);
+  $("f-fit").setAttribute("aria-pressed", sierra);
   $("f-all").setAttribute("aria-pressed", showAll);
   $("f-hide").setAttribute("aria-pressed", hideDone);
   $("m-home").setAttribute("aria-pressed", mode === "home");
@@ -113,10 +120,12 @@ function found(pos) {
     dot = L.marker(me, { icon: L.divIcon({ className: "me", html: "<b></b>", iconSize: [20, 20] }), interactive: false, zIndexOffset: 9000 }).addTo(map);
   }
   dot.setLatLng(me); ring.setLatLng(me).setRadius(Math.min(pos.coords.accuracy, 2000));
-  if (mode === "me" && (first || !sortedAt || km(sortedAt, me) > 0.15)) {
-    if (document.activeElement && document.activeElement.matches("[data-quote]")) pending = true; else render();
+  // Re-sort while the list is at the top. If you are reading further down, wait until you scroll back.
+  if (mode === "me" && (first || !sortedAt || km(sortedAt, me) > 0.2)) {
+    if (!first && (scrollY > 80 || (document.activeElement && document.activeElement.matches("[data-quote]")))) pending = true; else render();
   }
-  if (first) { if (mode === "me") fit(); else map.panTo(me); }
+  if (mode === "me" && first) fit(); else if (jump) map.setView(me, Math.max(map.getZoom(), 15));
+  jump = false;
 }
 function lost(err) {
   if (me && err.code !== 1) return;
@@ -140,8 +149,9 @@ function setMode(m) {
 
 $("m-home").onclick = () => setMode("home");
 $("m-me").onclick = () => setMode("me");
-$("locate").onclick = () => { start(); if (me) map.setView(me, Math.max(map.getZoom(), 15)); };
+$("locate").onclick = () => { jump = !me; start(); if (me) map.setView(me, Math.max(map.getZoom(), 15)); };
 $("f-all").onclick = () => { showAll = !showAll; store.set("all", showAll); render(); };
+$("f-fit").onclick = () => { sierra = !sierra; store.set("sierra", sierra); render(); fit(); };
 $("f-hide").onclick = () => { hideDone = !hideDone; store.set("hide", hideDone); render(); };
 
 document.querySelector("main").addEventListener("click", e => {
@@ -165,7 +175,8 @@ document.addEventListener("input", e => {
   store.set("quote", quote);
 });
 document.addEventListener("focusin", e => { if (e.target.matches("[data-quote]")) document.body.classList.add("typing"); });
-document.addEventListener("focusout", e => { if (e.target.matches("[data-quote]")) { document.body.classList.remove("typing"); if (pending) { pending = false; render(); } } });
+document.addEventListener("focusout", e => { if (e.target.matches("[data-quote]")) document.body.classList.remove("typing"); });
+addEventListener("scroll", () => { if (pending && scrollY < 40) { pending = false; render(); } }, { passive: true });
 
 /* questions for the counter */
 function askDraw() {
@@ -179,6 +190,6 @@ new ResizeObserver(() => { document.documentElement.style.setProperty("--toph", 
 
 askDraw(); render(); fit();
 if (mode === "me") start();
-else if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(p => { if (p.state === "granted") { const keep = map.getBounds(); start(); map.fitBounds(keep); } }).catch(() => {});
+else if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(p => { if (p.state === "granted") start(); }).catch(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
