@@ -24,10 +24,7 @@ const dist = s => mode === "me" && me ? km(me, s.p) : (s.k != null ? s.k : km(HO
 /* map */
 const map = L.map("map", { zoomControl: false, attributionControl: true, maxZoom: 19 }).setView([25.183, 55.362], 13);
 map.attributionControl.setPrefix(false);
-const tiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, subdomains: "abcd", attribution: "&copy; OpenStreetMap, &copy; CARTO" }).addTo(map);
-let bad = 0, good = 0, swapped = false;
-tiles.on("tileload", () => good++);
-tiles.on("tileerror", () => { if (++bad > 5 && !good && !swapped) { swapped = true; map.removeLayer(tiles); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map); } });
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
 L.marker(HOME, { icon: L.divIcon({ className: "home", html: `<b>${ico("home")}</b>`, iconSize: [26, 26] }), interactive: false, zIndexOffset: -500 }).addTo(map);
 let dot = null, ring = null;
 const pins = {};
